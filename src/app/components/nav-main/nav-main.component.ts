@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CartService } from '../../core/servies4/cart.service';
 import { Subscription } from 'rxjs';
-import { DarkmodeService } from '../../core/darkmode/darkmode.service';
+
 
 @Component({
   selector: 'app-nav-main',
@@ -13,7 +13,7 @@ import { DarkmodeService } from '../../core/darkmode/darkmode.service';
   styleUrl: './nav-main.component.css'
 })
 export class NavMainComponent implements OnInit , OnDestroy{
-  constructor(private _Router:Router ,private _CartService:CartService , private _DarkmodeService:DarkmodeService)
+  constructor(private _Router:Router ,private _CartService:CartService )
   {}
   isMenuOpen = false;
   cartcount:number=0

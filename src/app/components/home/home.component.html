@@ -1,95 +1,87 @@
 <section class="my-4 mx-9 md:mx-10">
   <div class="container mx-auto">
     <div class="flex flex-col md:flex-row gap-0">
+      
+      <!-- Main slider -->
       <div class="w-full md:w-10/12">
         <owl-carousel-o [options]="mainslider">
           <ng-template carouselSlide>
-            <img src="assets/images/slider-image-1.jpeg" alt="" class="img1 object-cover">
+            <img src="assets/images/slider-image-1.jpeg" alt="Slider 1" class="img1 object-cover">
           </ng-template>  
           <ng-template carouselSlide>
-            <img src="assets/images/slider-image-2.jpeg" alt="" class="img1 object-cover">
+            <img src="assets/images/slider-image-2.jpeg" alt="Slider 2" class="img1 object-cover">
           </ng-template>  
           <ng-template carouselSlide>
-            <img src="assets/images/slider-image-3.jpeg" alt="" class="img1 object-cover">
+            <img src="assets/images/slider-image-3.jpeg" alt="Slider 3" class="img1 object-cover">
           </ng-template>  
         </owl-carousel-o>
       </div>
+
+      <!-- Side banners -->
       <div class="w-full md:w-2/12 flex flex-col gap-0">
-        <img src="assets/images/grocery-banner.png" alt="" class="img2 object-cover">
-        <img src="assets/images/grocery-banner-2.jpeg" alt="" class="img2 object-cover">
+        <img src="assets/images/grocery-banner.png" alt="Banner 1" class="img2 object-cover">
+        <img src="assets/images/grocery-banner-2.jpeg" alt="Banner 2" class="img2 object-cover">
       </div>
+
     </div>
   </div>
 </section>
 
-
-
-
-
-
-
-
 <section class="my-4 mx-12">
-  <h5>shop popular categories</h5>
+  <h5>Shop Popular Categories</h5>
   <owl-carousel-o [options]="customOptions">
-
     @for (categryData of catData; track categryData._id) {
-      <ng-template carouselSlide >
-        <img [src]="categryData.image" class="imgslider"  [alt]="categryData.name" >
+      <ng-template carouselSlide>
+        <img [src]="categryData.image" class="imgslider" [alt]="categryData.name">
       </ng-template>
     }
-    
-    </owl-carousel-o>
+  </owl-carousel-o>
 </section>
 
-
-
-
-
-
 <section class="px-4">
-  <div class="max-w-screen-xl mx-auto p-4 dark:bg-gray-800 text-white dark:text-black">
+  <div class="max-w-screen-xl mx-auto p-4 bg-white text-gray-800">
+    
+    <!-- Search input -->
     <input [(ngModel)]="searchinput" type="text" placeholder="Search by name ....." 
-       class="block w-full sm:w-96 p-3 m-5 form-control mx-auto border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+       class="block w-full sm:w-96 p-3 m-5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mx-auto">
 
+    <!-- Products grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
       @for (product of productData | search:searchinput; track product._id) {
-        <div class="product rounded-lg p-5 bg-white shadow-md dark:bg-gray-800 text-white dark:text-black">
+        <div class="product rounded-lg p-5 bg-white shadow-md text-gray-800 flex flex-col items-center">
 
-          <div [routerLink]="['/Prouductdetails' , product.id]">
-            <div class="product-img">
-              <img [src]="product.imageCover" class="w-full rounded-sm" [alt]="product.title">
-            </div>
-  
-            <div class="product-caption mt-2">
-              <h2 class="text-sm text-main">{{product.category.name| uppercase }}</h2>
-              <h1 class="text-lg font-bold">{{product.title.split(' ').splice(0,2).join(' ')}}</h1>
-              <div class="flex justify-between items-center mt-2">
-                <span class="text-gray-700 font-medium">{{product.price}} EGP</span>
-                <div class="text-xs">
-                  @for (star of [1,2,3,4,5].slice(0 , product.ratingsAverage); track $index) {
-                    <span class="rating-color"><i class="fa-solid fa-star"></i></span>
-                  }
-                  @if (product.ratingsAverage % 1 != 0) {
-                    <i class="rating-color fa-regular fa-star-half-stroke"></i>
-                  }
-                  <span>{{product.ratingsAverage}}</span>
-                </div>
+          <!-- Product image -->
+          <div class="product-img w-full">
+            <img [src]="product.imageCover" class="w-full rounded-sm" [alt]="product.title">
+          </div>
+
+          <!-- Product details -->
+          <div class="product-caption mt-2 text-center w-full">
+            <h2 class="text-sm text-main">{{product.category.name | uppercase}}</h2>
+            <h1 class="text-lg font-bold">{{product.title.split(' ').splice(0,2).join(' ')}}</h1>
+
+            <div class="flex justify-center items-center mt-2 gap-2">
+              <span class="text-gray-700 font-medium">{{product.price}} EGP</span>
+              <div class="text-xs flex items-center gap-1">
+                @for (star of [1,2,3,4,5].slice(0 , product.ratingsAverage); track $index) {
+                  <span class="text-yellow-400"><i class="fa-solid fa-star"></i></span>
+                }
+                @if (product.ratingsAverage % 1 != 0) {
+                  <i class="text-yellow-400 fa-regular fa-star-half-stroke"></i>
+                }
+                <span class="ml-1">{{product.ratingsAverage}}</span>
               </div>
             </div>
           </div>
 
-          <button class="btn-main w-32 mx-auto" (click)="getCart(product._id)">
-            Add to Cart
-          </button>
+          <!-- Add to cart button -->
+         <button class="btn-main w-32 mt-3 whitespace-nowrap" (click)="getCart(product._id)">
+  Add to Cart
+</button>
+
         </div>
       }
     </div>
+
   </div>
 </section>
-
-
-
-
-
-

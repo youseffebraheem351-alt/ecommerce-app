@@ -7,8 +7,17 @@ import { Iproduct } from '../interface/iproduct';
 })
 export class SearchPipe implements PipeTransform {
 
-  transform(data:any[] , searchkey:string):any[] {
-     return data.filter(current => current.title.toLowerCase().includes(searchkey.toLowerCase()));
+  transform(data: Iproduct[] | null | undefined, searchkey: string): Iproduct[] {
+
+    // لو مفيش داتا رجّع array فاضية
+    if (!data) return [];
+
+    // لو مفيش searchKey رجّع الداتا زي ما هي
+    if (!searchkey) return data;
+
+    return data.filter(product =>
+      product.title?.toLowerCase().includes(searchkey.toLowerCase())
+    );
   }
 
 }
