@@ -48,36 +48,54 @@
     <!-- Products grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
       @for (product of productData | search:searchinput; track product._id) {
+
         <div class="product rounded-lg p-5 bg-white shadow-md text-gray-800 flex flex-col items-center">
 
-          <!-- Product image -->
-          <div class="product-img w-full">
-            <img [src]="product.imageCover" class="w-full rounded-sm" [alt]="product.title">
+          <!-- Product image (NOW CLICKABLE) -->
+          <div class="product-img w-full"
+               [routerLink]="['/Prouductdetails', product._id]">
+
+            <img [src]="product.imageCover"
+                 class="w-full rounded-sm"
+                 [alt]="product.title">
           </div>
 
           <!-- Product details -->
           <div class="product-caption mt-2 text-center w-full">
-            <h2 class="text-sm text-main">{{product.category.name | uppercase}}</h2>
-            <h1 class="text-lg font-bold">{{product.title.split(' ').splice(0,2).join(' ')}}</h1>
+            <h2 class="text-sm text-main">
+              {{product.category.name | uppercase}}
+            </h2>
+
+            <h1 class="text-lg font-bold">
+              {{product.title.split(' ').splice(0,2).join(' ')}}
+            </h1>
 
             <div class="flex justify-center items-center mt-2 gap-2">
-              <span class="text-gray-700 font-medium">{{product.price}} EGP</span>
+              <span class="text-gray-700 font-medium">
+                {{product.price}} EGP
+              </span>
+
               <div class="text-xs flex items-center gap-1">
                 @for (star of [1,2,3,4,5].slice(0 , product.ratingsAverage); track $index) {
-                  <span class="text-yellow-400"><i class="fa-solid fa-star"></i></span>
+                  <span class="text-yellow-400">
+                    <i class="fa-solid fa-star"></i>
+                  </span>
                 }
+
                 @if (product.ratingsAverage % 1 != 0) {
                   <i class="text-yellow-400 fa-regular fa-star-half-stroke"></i>
                 }
+
                 <span class="ml-1">{{product.ratingsAverage}}</span>
               </div>
             </div>
           </div>
 
           <!-- Add to cart button -->
-         <button class="btn-main w-32 mt-3 whitespace-nowrap" (click)="getCart(product._id)">
-  Add to Cart
-</button>
+          <button class="btn-main w-32 mt-3 whitespace-nowrap"
+                  (click)="getCart(product._id)">
+            Add to Cart
+          </button>
 
         </div>
       }
