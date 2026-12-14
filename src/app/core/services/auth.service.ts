@@ -36,7 +36,7 @@ export class AuthService {
   }
 
   saveduser():void{
-    if(sessionStorage.getItem('token') !=null){
+    if(typeof window !== 'undefined' && sessionStorage.getItem('token') !=null){
       this.decodeduser=jwtDecode(sessionStorage.getItem('token')!)
       console.log(this.decodeduser.role);
       
