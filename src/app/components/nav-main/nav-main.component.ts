@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CartService } from '../../core/servies4/cart.service';
 import { Subscription } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
 
 
 @Component({
@@ -13,7 +14,7 @@ import { Subscription } from 'rxjs';
   styleUrl: './nav-main.component.css'
 })
 export class NavMainComponent implements OnInit , OnDestroy{
-  constructor(private _Router:Router ,private _CartService:CartService )
+  constructor(private _Router:Router ,private _CartService:CartService , public auth: AuthService )
   {}
   isMenuOpen = false;
   cartcount:number=0
@@ -29,13 +30,16 @@ ngOnInit(): void {
   
 
 
-  this._CartService.getUserCarts().subscribe({
+  // Guests may browse the shop, so the cart is only fetched for a signed-in user.
+  if (this.auth.isLoggedIn) {
+    this._CartService.getUserCarts().subscribe({
     next:(res)=>{
       this.cartcount=res.numOfCartItems
     },
     
     
-  })
+    });
+  }
 
 
 
@@ -53,8 +57,7 @@ ngOnInit(): void {
   }
 
   logout():void{
-    // sessionStorage.removeItem('token');
-    localStorage.removeItem('token');
+    this.auth.logout();
     
       this._Router.navigate(['login'])
     

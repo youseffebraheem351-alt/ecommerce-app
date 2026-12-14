@@ -35,8 +35,13 @@
         <i class="fa-brands fa-linkedin cursor-pointer text-black"></i>
         <i class="fa-brands fa-youtube cursor-pointer text-black"></i>
 
-        <!-- Logout -->
-        <a (click)="logout()" class="text-gray-700 p-2 cursor-pointer">Log out</a>
+        <!-- Account -->
+        @if (auth.isLoggedIn) {
+          <a (click)="logout()" class="text-gray-700 p-2 cursor-pointer">Log out</a>
+        } @else {
+          <a routerLink="/login" class="text-gray-700 p-2 cursor-pointer">Sign in</a>
+          <a routerLink="/Register" class="text-gray-700 p-2 cursor-pointer font-bold">Sign up</a>
+        }
       </div>
 
       <!-- Mobile Menu Button -->

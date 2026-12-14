@@ -3,6 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SearchPipe } from '../../core/pipes/search.pipe';
 import { UpperCasePipe } from '@angular/common';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { AuthService } from '../../core/services/auth.service';
 import { Iproduct } from '../../core/interface/iproduct';
 import { ProductService } from '../../servies6/product.service';
 import { Subscription } from 'rxjs';
@@ -16,8 +19,7 @@ import { CartService } from '../../core/servies4/cart.service';
   styleUrl: './product.component.css'
 })
 export class ProductComponent implements OnInit {
-  private _ToastrService: any;
-  constructor(private _ProductService:ProductService , private _CartService:CartService){}
+  constructor(private _ProductService:ProductService , private _CartService:CartService , private _ToastrService: ToastrService , public auth: AuthService , private _Router: Router){}
 productData!:Iproduct[]
 productsub !:Subscription
 catsub!:Subscription
@@ -53,6 +55,10 @@ ngOnInit(): void {
 
 
 getCart(productId:string) {
+  if (!this.auth.isLoggedIn) {
+    this._Router.navigateByUrl('/Register');
+    return;
+  }
 
   this._CartService.addCarts(productId).subscribe({
     next:(res)=>{console.log(res)

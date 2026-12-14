@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { CategoriesService } from '../../core/servies3/categories.service';
 import { Icategories } from '../../core/interface/icategories';
 import { CarouselModule, OwlOptions } from 'ngx-owl-carousel-o';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SearchPipe } from '../../core/pipes/search.pipe';
 import {  FormsModule } from '@angular/forms';
 import { CurrencyPipe, JsonPipe, LowerCasePipe, TitleCasePipe, UpperCasePipe } from '@angular/common';
@@ -16,6 +16,7 @@ import { CartService } from '../../core/servies4/cart.service';
 import { error } from 'console';
 import { ToastrService } from 'ngx-toastr';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -27,7 +28,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 export class HomeComponent implements OnInit ,OnDestroy{
 [x: string]: any;
 
-  constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService){}
+  constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService , public auth: AuthService , private _Router: Router){}
   productData!:Iproduct[];
   productsub!:Subscription;
   catData!:Icategories[];
@@ -125,6 +126,10 @@ ngOnDestroy(): void {
 
 
 getCart(productId:string) {
+  if (!this.auth.isLoggedIn) {
+    this._Router.navigateByUrl('/Register')
+    return
+  }
 
   this._CartService.addCarts(productId).subscribe({
     next:(res)=>{console.log(res)

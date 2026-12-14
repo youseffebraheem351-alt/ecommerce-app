@@ -16,11 +16,23 @@ export class AuthService {
   decodeduser:any
 
   registeruser(userdata:SignUp):Observable<any>{
-    return this._HttpClient.post(`${environment.baseUrl}/api/v1/auth/signup ` , userdata)
+    return this._HttpClient.post(`${environment.baseUrl}/api/v1/auth/signup` , userdata)
   }
 
   loginuser(Data:Login):Observable<any>{
     return this._HttpClient.post(`${environment.baseUrl}/api/v1/auth/signin` ,Data)
+  }
+
+  get isLoggedIn(): boolean {
+    return typeof window !== 'undefined' && !!localStorage.getItem('token');
+  }
+
+  logout(): void {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('auth-user');
+    }
+    this.decodeduser = null;
   }
 
   saveduser():void{
