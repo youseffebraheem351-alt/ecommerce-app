@@ -463,3 +463,101 @@ html[data-theme="dark"] .shadow-lg,
 html[data-theme="dark"] .shadow-sm {
   box-shadow: var(--shadow) !important;
 }
+
+/* ------------------------------------------------------------------ */
+/* Owl carousel parts                                                  */
+/* The carousel builds its dots, arrows and slides itself, so these     */
+/* rules have to be global to reach them.                              */
+/* ------------------------------------------------------------------ */
+
+.hero-carousel .owl-carousel {
+  position: relative;
+}
+
+.hero-carousel .owl-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-carousel .owl-stage-outer,
+.hero-carousel .owl-stage,
+.hero-carousel .owl-item {
+  border-radius: 0.5rem;
+}
+
+/* Thumb-friendly dots. */
+.hero-carousel .owl-theme .owl-dots,
+.cat-carousel .owl-theme .owl-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+.hero-carousel .owl-theme .owl-dots .owl-dot,
+.cat-carousel .owl-theme .owl-dots .owl-dot {
+  padding: 0.4rem 0.2rem;
+}
+
+.hero-carousel .owl-theme .owl-dots .owl-dot span,
+.cat-carousel .owl-theme .owl-dots .owl-dot span {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0;
+  background: #b9c4cc;
+}
+
+.hero-carousel .owl-theme .owl-dots .owl-dot.active span,
+.cat-carousel .owl-theme .owl-dots .owl-dot.active span {
+  background: var(--main-color);
+}
+
+/* Arrows sit on top of the picture instead of stacking under it. */
+.hero-carousel .owl-theme .owl-nav {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.hero-carousel .owl-theme .owl-nav > div,
+.hero-carousel .owl-theme .owl-nav > button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.hero-carousel .owl-theme .owl-nav > div:hover,
+.hero-carousel .owl-theme .owl-nav > button:hover {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.hero-carousel .owl-theme .owl-nav > .owl-prev {
+  left: 0.5rem;
+}
+
+.hero-carousel .owl-theme .owl-nav > .owl-next {
+  right: 0.5rem;
+}
+
+/* On phones the dots do the work; arrows would cover the picture. */
+@media (max-width: 767px) {
+  .hero-carousel .owl-theme .owl-nav {
+    display: none;
+  }
+}
