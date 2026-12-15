@@ -1,9 +1,1 @@
-/* عندما يكون القائمة في وضع مخفي على الموبايل */
-@media (max-width: 768px) {
-  .hidden-on-mobile {
-    display: none;
-  }
-  .visible-on-mobile {
-    display: block;
-  }
-}
+/* Navigation styles live in src/styles.css so they share the theme variables. */

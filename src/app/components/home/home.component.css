@@ -1,13 +1,109 @@
-.imgslider{
+/* Hero slider: one clean slide at every width, sized by aspect ratio so nothing stretches. */
+.hero-slide {
+  position: relative;
   width: 100%;
-  height: 250px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background-color: #e9eef2;
 }
-img.img1{
+
+.hero-slide img {
+  display: block;
   width: 100%;
-  height: 400px;
-}
-img.img2{
-  width: 100%;
-  height: 200px;
+  height: 100%;
   object-fit: cover;
+}
+
+.hero-carousel .owl-carousel .owl-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-carousel .owl-stage-outer,
+.hero-carousel .owl-stage,
+.hero-carousel .owl-item {
+  border-radius: 0.5rem;
+}
+
+.hero-banner {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.hero-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Thumb-friendly dots instead of the tiny default ones. */
+.hero-carousel .owl-theme .owl-dots,
+.cat-carousel .owl-theme .owl-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.hero-carousel .owl-theme .owl-dots .owl-dot,
+.cat-carousel .owl-theme .owl-dots .owl-dot {
+  padding: 0.4rem 0.2rem;
+}
+
+.hero-carousel .owl-theme .owl-dots .owl-dot span,
+.cat-carousel .owl-theme .owl-dots .owl-dot span {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0;
+  background: #b9c4cc;
+}
+
+.hero-carousel .owl-theme .owl-dots .owl-dot.active span,
+.cat-carousel .owl-theme .owl-dots .owl-dot.active span {
+  background: var(--main-color);
+}
+
+.hero-carousel .owl-theme .owl-nav button.owl-prev,
+.hero-carousel .owl-theme .owl-nav button.owl-next {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.35);
+  border-radius: 999px;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.cat-carousel .imgslider {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+/* Phone width: one slide, comfortable ratio, no arrows crowding the picture. */
+@media (max-width: 767px) {
+  .hero-carousel .owl-theme .owl-nav {
+    display: none;
+  }
+  .hero-slide {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-slide {
+    aspect-ratio: 21 / 9;
+  }
+  .hero-banner {
+    aspect-ratio: 16 / 8;
+  }
+  .cat-carousel .imgslider {
+    height: 250px;
+  }
 }

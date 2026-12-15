@@ -1,66 +1,140 @@
-<nav class="bg-gray-100 text-gray-800">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between items-center h-16">
+<nav class="nav-shell">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between gap-2 h-16">
 
-      <!-- Logo + Main Links -->
-      <div class="flex items-center space-x-4">
-        <div class="text-2xl font-bold">
-          <img src="assets/images/freshcart-logo.svg" alt="FreshCart Logo" />
-        </div>
+      <!-- Menu button + logo + desktop links -->
+      <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+        <button
+          type="button"
+          class="icon-btn md:hidden"
+          (click)="openDrawer()"
+          aria-label="Open menu"
+          aria-controls="shop-drawer"
+          [attr.aria-expanded]="isDrawerOpen">
+          <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+        </button>
 
-        <!-- Desktop Links -->
-        <div class="hidden md:flex space-x-3">
-          <a routerLink="home" routerLinkActive="active-link" class="text-gray-700 p-2">Home</a>
-          <a routerLink="product" routerLinkActive="active-link" class="text-gray-700 p-2">Product</a>
-          <a routerLink="categories" routerLinkActive="active-link" class="text-gray-700 p-2">Categories</a>
-          <a routerLink="brand" routerLinkActive="active-link" class="text-gray-700 p-2">Brand</a>
-        </div>
-      </div>
-
-      <!-- Right Side Icons + Logout -->
-      <div class="hidden md:flex items-center space-x-4">
-        <!-- Cart -->
-        <a routerLink="cart" class="relative">
-          <i class="text-main text-2xl cursor-pointer fas fa-shopping-cart"></i>
-          <span class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-            {{cartcount}}
-          </span>
+        <a routerLink="home" class="brand-logo shrink-0" aria-label="FreshCart home">
+          <img src="assets/images/freshcart-logo.svg" alt="FreshCart" />
         </a>
 
-        <!-- Social Icons -->
-        <i class="fa-brands fa-instagram cursor-pointer text-black"></i>
-        <i class="fa-brands fa-facebook cursor-pointer text-black"></i>
-        <i class="fa-brands fa-tiktok cursor-pointer text-black"></i>
-        <i class="fa-brands fa-twitter cursor-pointer text-black"></i>
-        <i class="fa-brands fa-linkedin cursor-pointer text-black"></i>
-        <i class="fa-brands fa-youtube cursor-pointer text-black"></i>
-
-        <!-- Account -->
-        @if (auth.isLoggedIn) {
-          <a (click)="logout()" class="text-gray-700 p-2 cursor-pointer">Log out</a>
-        } @else {
-          <a routerLink="/login" class="text-gray-700 p-2 cursor-pointer">Sign in</a>
-          <a routerLink="/Register" class="text-gray-700 p-2 cursor-pointer font-bold">Sign up</a>
-        }
+        <div class="hidden md:flex items-center gap-1 ml-2">
+          <a routerLink="home" routerLinkActive="active-link" class="nav-item">Home</a>
+          <a routerLink="product" routerLinkActive="active-link" class="nav-item">Products</a>
+          <a routerLink="categories" routerLinkActive="active-link" class="nav-item">Categories</a>
+          <a routerLink="brand" routerLinkActive="active-link" class="nav-item">Brands</a>
+        </div>
       </div>
 
-      <!-- Mobile Menu Button -->
-      <button 
-        (click)="toggleMenu()" 
-        class="md:hidden text-gray-700 focus:outline-none absolute right-4"
-        aria-label="Toggle menu">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-    </div>
+      <!-- Theme toggle, cart, socials, account -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.aria-pressed]="theme.isDark()">
+          <i class="text-lg" [class]="theme.isDark() ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" aria-hidden="true"></i>
+        </button>
 
-    <!-- Mobile Menu -->
-    <div *ngIf="isMenuOpen" class="md:hidden flex flex-col space-y-2 pt-2">
-      <a routerLink="home" routerLinkActive="active-link" class="text-gray-700">Home</a>
-      <a routerLink="product" routerLinkActive="active-link" class="text-gray-700">Product</a>
-      <a routerLink="categories" routerLinkActive="active-link" class="text-gray-700">Categories</a>
-      <a routerLink="brand" routerLinkActive="active-link" class="text-gray-700">Brand</a>
+        <a routerLink="cart" class="icon-btn relative" aria-label="Cart">
+          <i class="text-main text-xl fas fa-shopping-cart" aria-hidden="true"></i>
+          <span class="cart-badge">{{cartcount}}</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-2 ml-2">
+          <i class="fa-brands fa-instagram social-icon" aria-hidden="true"></i>
+          <i class="fa-brands fa-facebook social-icon" aria-hidden="true"></i>
+          <i class="fa-brands fa-tiktok social-icon" aria-hidden="true"></i>
+          <i class="fa-brands fa-twitter social-icon" aria-hidden="true"></i>
+          <i class="fa-brands fa-linkedin social-icon" aria-hidden="true"></i>
+          <i class="fa-brands fa-youtube social-icon" aria-hidden="true"></i>
+
+          @if (auth.isLoggedIn) {
+            <a (click)="logout()" class="nav-item cursor-pointer">Log out</a>
+          } @else {
+            <a routerLink="/login" class="nav-item cursor-pointer">Sign in</a>
+            <a routerLink="/Register" class="nav-item font-bold">Sign up</a>
+          }
+        </div>
+      </div>
+
     </div>
   </div>
 </nav>
+
+@if (isDrawerOpen) {
+  <div class="drawer-backdrop" (click)="closeDrawer()" aria-hidden="true"></div>
+}
+
+<!-- Slide-in side navigation -->
+<aside
+  id="shop-drawer"
+  class="drawer"
+  [class.drawer-open]="isDrawerOpen"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Shop menu"
+  [attr.aria-hidden]="!isDrawerOpen"
+  [attr.inert]="isDrawerOpen ? null : ''">
+
+  <div class="drawer-head">
+    <a routerLink="home" class="brand-logo" (click)="onDrawerNavigate()" aria-label="FreshCart home">
+      <img src="assets/images/freshcart-logo.svg" alt="FreshCart" />
+    </a>
+    <button type="button" class="icon-btn" (click)="closeDrawer()" aria-label="Close menu">
+      <i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <a routerLink="home" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-solid fa-house" aria-hidden="true"></i>
+      <span>Home</span>
+    </a>
+    <a routerLink="product" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-solid fa-store" aria-hidden="true"></i>
+      <span>Products</span>
+    </a>
+    <a routerLink="categories" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+      <span>Categories</span>
+    </a>
+    <a routerLink="brand" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-solid fa-tags" aria-hidden="true"></i>
+      <span>Brands</span>
+    </a>
+    <a routerLink="cart" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+      <span>Cart</span>
+      <span class="drawer-count">{{cartcount}}</span>
+    </a>
+
+    @if (auth.isLoggedIn) {
+      <a routerLink="allorders" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+        <i class="fa-solid fa-box" aria-hidden="true"></i>
+        <span>My orders</span>
+      </a>
+      <button type="button" class="drawer-link w-full text-left" (click)="logout()">
+        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+        <span>Log out</span>
+      </button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+        <span>Sign in</span>
+      </a>
+      <a routerLink="/Register" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+        <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+        <span>Create account</span>
+      </a>
+    }
+  </div>
+
+  <div class="drawer-foot">
+    <button type="button" class="drawer-theme" (click)="theme.toggle()">
+      <i [class]="theme.isDark() ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" aria-hidden="true"></i>
+      <span>{{ theme.isDark() ? 'Light mode' : 'Dark mode' }}</span>
+    </button>
+  </div>
+</aside>

@@ -40,24 +40,27 @@ export class HomeComponent implements OnInit ,OnDestroy{
     loop: true,
     mouseDrag: true,
     touchDrag: true,
-    autoplay:true,
-    autoplayTimeout:2000,
+    autoplay: true,
+    autoplayTimeout: 2500,
+    autoplayHoverPause: true,
     pullDrag: false,
-    dots: false,
+    dots: true,
     navSpeed: 700,
-    navText: ['', ''],
+    navText: ['‹', '›'],
     responsive: {
       0: {
-        items: 1
+        items: 2,
+        nav: false,
+        dots: true
       },
       500: {
-        items: 2
-      },
-      740: {
         items: 3
       },
-      940: {
+      740: {
         items: 4
+      },
+      940: {
+        items: 5
       },
       1100: {
         items: 6
@@ -72,14 +75,26 @@ export class HomeComponent implements OnInit ,OnDestroy{
     loop: true,
     mouseDrag: true,
     touchDrag: true,
-    autoplay:true,
-    autoplayTimeout:4000,
+    autoplay: true,
+    autoplayTimeout: 4000,
+    autoplayHoverPause: true,
     pullDrag: false,
-    dots: false,
+    dots: true,
     navSpeed: 700,
-    navText: ['', ''],
-    items:1,
-  
+    navText: ['‹', '›'],
+    items: 1,
+    responsive: {
+      0: {
+        items: 1,
+        nav: false,
+        dots: true
+      },
+      768: {
+        items: 1,
+        nav: true,
+        dots: false
+      }
+    },
     nav: true
   }
 

@@ -1,20 +1,16 @@
 import { Component } from '@angular/core';
-import { Router, RouterEvent, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-nav-auth',
   standalone: true,
-  imports: [RouterLink , RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './nav-auth.component.html',
   styleUrl: './nav-auth.component.css'
 })
 export class NavAuthComponent {
 
-  constructor(){}
-  isMenuOpen = false;
+  constructor(public theme: ThemeService) {}
 
-  toggleMenu() {
-    this.isMenuOpen = !this.isMenuOpen;
-  }
- 
 }
