@@ -49,9 +49,7 @@ export class HomeComponent implements OnInit ,OnDestroy{
     navText: ['‹', '›'],
     responsive: {
       0: {
-        items: 2,
-        nav: false,
-        dots: true
+        items: 2
       },
       500: {
         items: 3
@@ -66,7 +64,7 @@ export class HomeComponent implements OnInit ,OnDestroy{
         items: 6
       },
     },
-    nav: true
+    nav: false
   }
 
 

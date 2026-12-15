@@ -68,15 +68,50 @@
   background: var(--main-color);
 }
 
-.hero-carousel .owl-theme .owl-nav button.owl-prev,
-.hero-carousel .owl-theme .owl-nav button.owl-next {
-  font-size: 1.6rem;
+.hero-carousel .owl-carousel {
+  position: relative;
+}
+
+/* Owl renders its arrows as divs: keep them on top of the picture, not under it. */
+.hero-carousel .owl-theme .owl-nav {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.hero-carousel .owl-theme .owl-nav > div,
+.hero-carousel .owl-theme .owl-nav > button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 1.5rem;
   line-height: 1;
   color: #fff;
-  background-color: rgba(0, 0, 0, 0.35);
-  border-radius: 999px;
-  width: 2.2rem;
-  height: 2.2rem;
+  background-color: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.hero-carousel .owl-theme .owl-nav > div:hover,
+.hero-carousel .owl-theme .owl-nav > button:hover {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.hero-carousel .owl-theme .owl-nav > .owl-prev {
+  left: 0.5rem;
+}
+
+.hero-carousel .owl-theme .owl-nav > .owl-next {
+  right: 0.5rem;
 }
 
 .cat-carousel .imgslider {

@@ -341,6 +341,23 @@ html {
   cursor: pointer;
 }
 
+
+/* Narrow phones: keep the nav on one line instead of clipping the last link. */
+@media (max-width: 400px) {
+  .brand-logo img {
+    max-width: 7rem;
+    height: 1.75rem;
+  }
+  .icon-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .nav-item {
+    padding: 0.45rem 0.4rem;
+    font-size: 0.85rem;
+  }
+}
+
 @keyframes drawer-fade {
   from {
     opacity: 0;
