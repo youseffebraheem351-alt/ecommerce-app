@@ -1,52 +1,106 @@
 <section class="px-3 sm:px-4 my-4">
   <div class="mx-auto max-w-7xl">
 
-    @if (category) {
-      <div class="bg-white rounded-lg shadow overflow-hidden mb-4">
-        <div class="flex flex-col sm:flex-row items-center gap-4 p-4">
-          <img [src]="category.image" [alt]="category.name" class="w-28 h-28 object-cover rounded-lg">
-          <div>
-            <h1 class="text-xl font-bold">{{ category.name }}</h1>
-            <p class="text-sm text-gray-600">{{ total }} products in this category</p>
-            <a routerLink="/product" [queryParams]="{ category: category._id }" class="text-main text-sm">Open in product browser</a>
-          </div>
-        </div>
+    <nav class="text-xs text-gray-500 mb-3">
+      <a routerLink="/categories" class="hover:underline">All categories</a>
+      @if (category) {
+        <span class="mx-1">/</span>
+        <span class="text-gray-800">{{ category.name }}</span>
+      }
+    </nav>
 
-        @if (subcategories.length) {
-          <div class="border-t border-gray-100 p-4">
-            <h2 class="text-sm font-semibold mb-2">Subcategories</h2>
-            <div class="flex flex-wrap gap-2">
-              @for (sub of subcategories; track sub._id) {
-                <a routerLink="/product" [queryParams]="{ category: category._id, subcategory: sub._id }"
-                   class="px-3 py-1.5 rounded-full border border-gray-300 bg-gray-50 text-sm">{{ sub.name }}</a>
-              }
+    @if (missing) {
+      <div class="bg-white rounded-lg shadow p-8 text-center">
+        <h1 class="text-xl font-bold mb-2">This category does not exist</h1>
+        <a routerLink="/categories" class="text-main text-sm">Back to all categories</a>
+      </div>
+    } @else {
+
+      @if (category) {
+        <div class="bg-white rounded-lg shadow overflow-hidden mb-4">
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-4">
+            <img [src]="category.image" [alt]="category.name" class="w-28 h-28 object-cover rounded-lg">
+            <div class="text-center sm:text-left">
+              <h1 class="text-xl font-bold">{{ category.name }}</h1>
+              <p class="text-sm text-gray-600">{{ total }} products in this category</p>
             </div>
           </div>
-        }
-      </div>
-    }
 
-    @if (products.length) {
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-        @for (product of products; track product._id) {
-          <app-product-card [product]="product"></app-product-card>
-        }
-      </div>
-    } @else if (!loading) {
-      <div class="bg-white rounded-lg shadow p-8 text-center">No products in this category yet.</div>
-    }
+          @if (subcategories.length) {
+            <div class="border-t border-gray-100 p-4">
+              <h2 class="text-sm font-semibold mb-2">Subcategories</h2>
+              <div class="flex flex-wrap gap-2">
+                <button type="button"
+                        class="px-3 py-1.5 rounded-full border text-sm"
+                        [class.bg-main]="!subcategoryId" [class.text-white]="!subcategoryId"
+                        [class.border-gray-300]="subcategoryId" [class.bg-gray-50]="subcategoryId"
+                        (click)="pickSubcategory('')">All products</button>
+                @for (sub of subcategories; track sub._id) {
+                  <button type="button"
+                          class="px-3 py-1.5 rounded-full border text-sm disabled:opacity-50"
+                          [class.bg-main]="subcategoryId === sub._id" [class.text-white]="subcategoryId === sub._id"
+                          [class.border-gray-300]="subcategoryId !== sub._id" [class.bg-gray-50]="subcategoryId !== sub._id"
+                          [disabled]="sub.count === 0"
+                          (click)="pickSubcategory(sub._id)">
+                    {{ sub.name }}
+                    <span class="text-xs opacity-70">{{ sub.count }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
 
-    @if (numberOfPages > 1 && category) {
-      <nav class="flex items-center justify-center gap-1 mt-5" aria-label="Pages">
-        <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === 1" (click)="loadProducts(category._id, page - 1)">Previous</button>
-        @for (p of pages; track p) {
-          <button class="px-3 py-1.5 rounded border"
-                  [class.bg-main]="p === page" [class.text-white]="p === page"
-                  [class.border-gray-300]="p !== page" [class.bg-white]="p !== page"
-                  (click)="loadProducts(category._id, p)">{{ p }}</button>
-        }
-        <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === numberOfPages" (click)="loadProducts(category._id, page + 1)">Next</button>
-      </nav>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <h2 class="font-semibold">{{ subcategoryName || 'All products' }}</h2>
+        <select [(ngModel)]="sort" (change)="applySort()"
+                class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full sm:w-56">
+          <option value="">Top sellers</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+          <option value="-ratingsAverage">Top rated</option>
+          <option value="-createdAt">Newest</option>
+        </select>
+      </div>
+
+      @if (products.length) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+          @for (product of products; track product._id) {
+            <app-product-card [product]="product"></app-product-card>
+          }
+        </div>
+      } @else if (!loading) {
+        <div class="bg-white rounded-lg shadow p-8 text-center">
+          @if (subcategoryId) {
+            <h2 class="font-semibold mb-1">Nothing in this subcategory yet</h2>
+            <p class="text-sm text-gray-600 mb-3">This subcategory has no products right now. The rest of the department does.</p>
+            <button type="button" class="bg-main text-white px-4 py-2 rounded-lg text-sm" (click)="pickSubcategory('')">
+              Show the whole department
+            </button>
+          } @else {
+            <h2 class="font-semibold mb-1">No products in {{ category?.name }} yet</h2>
+            <p class="text-sm text-gray-600 mb-3">This department is listed on the catalogue but has nothing in it right now.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <a routerLink="/categories" class="bg-main text-white px-4 py-2 rounded-lg text-sm">Other departments</a>
+              <a routerLink="/product" class="border border-gray-300 px-4 py-2 rounded-lg text-sm">All products</a>
+            </div>
+          }
+        </div>
+      }
+
+      @if (numberOfPages > 1 && category) {
+        <nav class="flex items-center justify-center gap-1 mt-5" aria-label="Pages">
+          <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === 1" (click)="loadProducts(category._id, page - 1)">Previous</button>
+          @for (p of pages; track p) {
+            <button class="px-3 py-1.5 rounded border"
+                    [class.bg-main]="p === page" [class.text-white]="p === page"
+                    [class.border-gray-300]="p !== page" [class.bg-white]="p !== page"
+                    (click)="loadProducts(category._id, p)">{{ p }}</button>
+          }
+          <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === numberOfPages" (click)="loadProducts(category._id, page + 1)">Next</button>
+        </nav>
+      }
     }
 
   </div>
