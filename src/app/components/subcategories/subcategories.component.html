@@ -1,0 +1,26 @@
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-7xl">
+    <h1 class="text-xl font-bold mb-3">Subcategories</h1>
+
+    @if (groups.length) {
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @for (group of groups; track group.category?._id) {
+          <div class="bg-white rounded-lg shadow p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-semibold">{{ group.category?.name }}</h2>
+              <a [routerLink]="['/categories', group.category?._id]" class="text-main text-xs">Category</a>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              @for (sub of group.items; track sub._id) {
+                <a routerLink="/product" [queryParams]="{ category: group.category?._id, subcategory: sub._id }"
+                   class="px-3 py-1.5 rounded-full border border-gray-300 bg-gray-50 text-sm">{{ sub.name }}</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (loading) {
+      <p class="text-sm text-gray-500">Loading subcategories...</p>
+    }
+  </div>
+</section>
