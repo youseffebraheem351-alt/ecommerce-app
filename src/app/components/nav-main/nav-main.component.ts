@@ -1,8 +1,7 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, OnDestroy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { CartService } from '../../core/servies4/cart.service';
-import { Subscription } from 'rxjs';
+import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
 
@@ -11,13 +10,10 @@ import { ThemeService } from '../../core/services/theme.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './nav-main.component.html',
-  styleUrl: './nav-main.component.css'
+  styleUrl: './nav-main.component.css',
 })
-export class NavMainComponent implements OnInit, OnDestroy {
+export class NavMainComponent implements OnDestroy {
   isDrawerOpen = false;
-  cartcount: number = 0;
-
-  subID!: Subscription;
   private bodyOverflowBeforeDrawer = '';
 
   constructor(
@@ -25,27 +21,12 @@ export class NavMainComponent implements OnInit, OnDestroy {
     private _CartService: CartService,
     public auth: AuthService,
     public theme: ThemeService,
-    @Inject(DOCUMENT) private _Document: Document
-  ) { }
+    @Inject(DOCUMENT) private _Document: Document,
+  ) {}
 
-  ngOnInit(): void {
-
-    // Guests may browse the shop, so the cart is only fetched for a signed-in user.
-    if (this.auth.isLoggedIn) {
-      this._CartService.getUserCarts().subscribe({
-        next: (res) => {
-          this.cartcount = res.numOfCartItems
-        },
-
-
-      });
-    }
-
-    this.subID = this._CartService.cartcount.subscribe({
-      next: (value) => { console.log(value);
-        this.cartcount = value
-      }
-    })
+  /** Number of items in the cart, kept up to date by CartService. */
+  get cartcount(): number {
+    return this._CartService.count();
   }
 
   openDrawer(): void {
@@ -73,12 +54,11 @@ export class NavMainComponent implements OnInit, OnDestroy {
   logout(): void {
     this.auth.logout();
     this.closeDrawer();
-    this._Router.navigate(['login'])
+    this._Router.navigate(['login']);
   }
 
   ngOnDestroy(): void {
-    this.subID?.unsubscribe()
-    this.unlockPageScroll()
+    this.unlockPageScroll();
   }
 
   /** Freezes the page behind the drawer, and always gives it back. */

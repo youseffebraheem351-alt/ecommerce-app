@@ -23,6 +23,7 @@
           <a routerLink="product" routerLinkActive="active-link" class="nav-item">Products</a>
           <a routerLink="categories" routerLinkActive="active-link" class="nav-item">Categories</a>
           <a routerLink="brand" routerLinkActive="active-link" class="nav-item">Brands</a>
+          <a routerLink="subcategories" routerLinkActive="active-link" class="nav-item">Subcategories</a>
         </div>
       </div>
 
@@ -36,6 +37,12 @@
           [attr.aria-pressed]="theme.isDark()">
           <i class="text-lg" [class]="theme.isDark() ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" aria-hidden="true"></i>
         </button>
+
+        @if (auth.isLoggedIn) {
+          <a routerLink="wishlist" class="icon-btn" aria-label="Wishlist">
+            <i class="text-main text-xl fa-regular fa-heart" aria-hidden="true"></i>
+          </a>
+        }
 
         <a routerLink="cart" class="icon-btn relative" aria-label="Cart">
           <i class="text-main text-xl fas fa-shopping-cart" aria-hidden="true"></i>
@@ -51,6 +58,7 @@
           <i class="fa-brands fa-youtube social-icon" aria-hidden="true"></i>
 
           @if (auth.isLoggedIn) {
+            <a routerLink="account" class="nav-item cursor-pointer">Account</a>
             <a (click)="logout()" class="nav-item cursor-pointer">Log out</a>
           } @else {
             <a routerLink="/login" class="nav-item cursor-pointer">Sign in</a>
@@ -104,6 +112,14 @@
       <i class="fa-solid fa-tags" aria-hidden="true"></i>
       <span>Brands</span>
     </a>
+    <a routerLink="subcategories" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+      <span>Subcategories</span>
+    </a>
+    <a routerLink="wishlist" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+      <i class="fa-regular fa-heart" aria-hidden="true"></i>
+      <span>Wishlist</span>
+    </a>
     <a routerLink="cart" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
       <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
       <span>Cart</span>
@@ -114,6 +130,10 @@
       <a routerLink="allorders" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
         <i class="fa-solid fa-box" aria-hidden="true"></i>
         <span>My orders</span>
+      </a>
+      <a routerLink="account" routerLinkActive="active-link" class="drawer-link" (click)="onDrawerNavigate()">
+        <i class="fa-solid fa-user" aria-hidden="true"></i>
+        <span>My account</span>
       </a>
       <button type="button" class="drawer-link w-full text-left" (click)="logout()">
         <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
