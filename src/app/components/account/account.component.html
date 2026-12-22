@@ -12,7 +12,7 @@
           }
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1" for="pemail">Email</label>
+          <label class="block text-xs font-semibold mb-1" for="pemail">Email (leave blank to keep current)</label>
           <input id="pemail" formControlName="email" type="email" class="w-full p-2 border border-gray-300 rounded">
           @if (profileForm.get('email')?.touched && profileForm.get('email')?.invalid) {
             <p class="text-xs text-red-600 mt-1">A valid email address.</p>

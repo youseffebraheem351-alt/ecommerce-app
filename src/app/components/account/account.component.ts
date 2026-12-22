@@ -23,7 +23,7 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   profileForm = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(15)]),
-    email: new FormControl('', [Validators.required, Validators.email]),
+    email: new FormControl('', [Validators.email]),
     phone: new FormControl('', [Validators.pattern(/^01[0125][0-9]{8}$/)]),
   });
 
@@ -63,7 +63,7 @@ export class AccountComponent implements OnInit, OnDestroy {
     const value = this.profileForm.value;
     this.subs.add(
       this.auth
-        .updateMe({ name: value.name!, email: value.email!, phone: value.phone || undefined })
+        .updateMe({ name: value.name!, email: value.email || undefined, phone: value.phone || undefined })
         .subscribe({
           next: () => {
             this.savingProfile = false;
