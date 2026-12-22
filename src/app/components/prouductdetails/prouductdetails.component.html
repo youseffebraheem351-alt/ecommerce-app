@@ -1,70 +1,178 @@
 @if (product) {
-  <section class="my-6 px-3 sm:px-4">
-    <div class="mx-auto max-w-7xl">
-      <div class="bg-white rounded-lg shadow p-4 flex flex-col md:flex-row gap-6">
+  <section class="pd-page">
+    <nav class="pd-crumbs" aria-label="Breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span>/</span>
+      <a routerLink="/categories">Categories</a>
+      @if (product.category) {
+        <span>/</span>
+        <a [routerLink]="['/categories', product.category._id]">{{ product.category.name }}</a>
+      }
+    </nav>
 
-        <div class="w-full md:w-5/12 min-w-0">
-          <owl-carousel-o [options]="imagesOptions">
-            @for (image of product.images; track $index) {
-              <ng-template carouselSlide>
-                <img [src]="image" class="img1 w-full h-64 object-contain" [alt]="product.title">
-              </ng-template>
+    <div class="pd-top">
+      <div class="pd-gallery">
+        <div class="pd-stage">
+          <img [src]="activeImage || product.imageCover" [alt]="product.title" />
+        </div>
+        @if (gallery.length > 1) {
+          <div class="pd-thumbs">
+            @for (image of gallery; track $index) {
+              <button type="button" class="pd-thumb" [class.is-active]="image === activeImage" (click)="activeImage = image">
+                <img [src]="image" [alt]="product.title + ' picture ' + ($index + 1)" />
+              </button>
             }
-          </owl-carousel-o>
+          </div>
+        }
+      </div>
+
+      <div class="pd-info">
+        <a class="pd-eyebrow" [routerLink]="['/categories', product.category?._id]">{{ product.category?.name }}</a>
+        <h1 class="pd-title">{{ product.title }}</h1>
+
+        <div class="pd-rating">
+          <span class="pd-stars">
+            @for (star of stars; track $index) {
+              <i class="fa-solid fa-star"></i>
+            }
+          </span>
+          <strong>{{ product.ratingsAverage || 0 }}</strong>
+          <span class="pd-muted">({{ product.ratingsQuantity }} reviews)</span>
+          <span class="pd-dot">·</span>
+          <span class="pd-muted">{{ product.sold }} sold</span>
         </div>
 
-        <div class="w-full md:w-7/12">
-          <p class="text-xs text-main uppercase">{{ product.category?.name }}</p>
-          <h1 class="text-2xl font-bold my-2">{{ product.title }}</h1>
-          <p class="text-gray-700">{{ product.description }}</p>
+        <div class="pd-price">
+          <span class="pd-price__now">{{ finalPrice | number: '1.0-0' }} EGP</span>
+          @if (hasDiscount) {
+            <span class="pd-price__was">{{ product.price | number: '1.0-0' }} EGP</span>
+            <span class="pd-badge">-{{ discountPercent }}%</span>
+          }
+        </div>
 
-          <div class="flex flex-wrap items-center gap-3 mt-3">
-            <span class="text-xl font-bold text-main">{{ product.price | currency: 'EGP ' : 'code' : '1.0-0' }}</span>
-            <span class="text-xs flex items-center gap-1 text-yellow-400">
+        <dl class="pd-meta">
+          <div>
+            <dt>Brand</dt>
+            <dd>
+              @if (product.brand) {
+                <a [routerLink]="['/brand', product.brand._id]">{{ product.brand.name }}</a>
+              } @else {
+                <span class="pd-muted">-</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Subcategory</dt>
+            <dd>
+              @if (product.subcategory?.length) {
+                <a routerLink="/product" [queryParams]="{ subcategory: product.subcategory[0]._id }">{{ product.subcategory[0].name }}</a>
+              } @else {
+                <span class="pd-muted">-</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Availability</dt>
+            <dd>
+              @if (product.quantity > 0) {
+                <span class="pd-stock">In stock · {{ product.quantity }} available</span>
+              } @else {
+                <span class="pd-stock pd-stock--out">Out of stock</span>
+              }
+            </dd>
+          </div>
+        </dl>
+
+        <div class="pd-buy">
+          <div class="pd-qty" role="group" aria-label="Quantity">
+            <button type="button" (click)="setQuantity(quantity - 1)" [disabled]="quantity <= 1" aria-label="Decrease quantity">−</button>
+            <input type="number" [value]="quantity" min="1" [max]="maxQuantity" (change)="setQuantity($any($event.target).value)" aria-label="Quantity" />
+            <button type="button" (click)="setQuantity(quantity + 1)" [disabled]="quantity >= maxQuantity" aria-label="Increase quantity">+</button>
+          </div>
+
+          <button type="button" class="pd-add" [disabled]="product.quantity === 0" (click)="addToCart()">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            Add to cart
+          </button>
+
+          <button type="button" class="pd-wish" (click)="toggleWishlist()"
+                  [attr.aria-label]="wishlist.has(product._id) ? 'Remove from wishlist' : 'Add to wishlist'">
+            <i [class]="wishlist.has(product._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pd-columns">
+      <div class="pd-card">
+        <h2>Product details</h2>
+        <p class="pd-description">{{ product.description }}</p>
+        <dl class="pd-specs">
+          <div><dt>Category</dt><dd>{{ product.category?.name || '-' }}</dd></div>
+          <div><dt>Subcategory</dt><dd>{{ product.subcategory?.[0]?.name || '-' }}</dd></div>
+          <div><dt>Brand</dt><dd>{{ product.brand?.name || '-' }}</dd></div>
+          <div><dt>Items sold</dt><dd>{{ product.sold }}</dd></div>
+          <div><dt>In stock</dt><dd>{{ product.quantity }}</dd></div>
+          <div><dt>Rating</dt><dd>{{ product.ratingsAverage || 0 }} / 5</dd></div>
+        </dl>
+      </div>
+
+      <div class="pd-card">
+        <div class="pd-reviews-head">
+          <h2>Reviews</h2>
+          <div class="pd-reviews-score">
+            <span class="pd-reviews-average">{{ product.ratingsAverage || 0 }}</span>
+            <span class="pd-stars">
               @for (star of stars; track $index) {
                 <i class="fa-solid fa-star"></i>
               }
-              <span class="text-gray-600 ml-1">{{ product.ratingsAverage }} ({{ product.ratingsQuantity }} reviews)</span>
             </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 mt-4 text-sm">
-            <div class="bg-gray-50 rounded p-2">
-              <span class="block text-xs text-gray-500">Brand</span>
-              <a [routerLink]="['/brand', product.brand?._id]" class="text-main">{{ product.brand?.name }}</a>
-            </div>
-            <div class="bg-gray-50 rounded p-2">
-              <span class="block text-xs text-gray-500">In stock</span>
-              <span>{{ product.quantity > 0 ? product.quantity + ' available' : 'Out of stock' }}</span>
-            </div>
-            <div class="bg-gray-50 rounded p-2">
-              <span class="block text-xs text-gray-500">Sold</span>
-              <span>{{ product.sold }} times</span>
-            </div>
-            <div class="bg-gray-50 rounded p-2">
-              <span class="block text-xs text-gray-500">Subcategory</span>
-              <span>{{ product.subcategory?.[0]?.name || '-' }}</span>
-            </div>
-          </div>
-
-          <div class="flex gap-2 mt-4">
-            <button class="btn-main flex-1" [disabled]="product.quantity === 0" (click)="addToCart()">Add to Cart</button>
-            <button type="button" class="btn-main w-14" (click)="toggleWishlist()"
-                    [attr.aria-label]="wishlist.has(product._id) ? 'Remove from wishlist' : 'Add to wishlist'">
-              <i class="fa-heart" [class]="wishlist.has(product._id) ? 'fa-solid' : 'fa-regular'" aria-hidden="true"></i>
-            </button>
+            <span class="pd-muted">{{ product.ratingsQuantity }} in total</span>
           </div>
         </div>
-      </div>
 
-      <div class="bg-white rounded-lg shadow p-4 mt-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold">Reviews ({{ product.ratingsQuantity }})</h2>
-        </div>
+        @if (reviews.length) {
+          <ul class="pd-review-list">
+            @for (review of reviews; track review._id) {
+              <li>
+                <div class="pd-review-top">
+                  <div>
+                    <span class="pd-review-name">{{ reviewerName(review) }}</span>
+                    <span class="pd-stars pd-stars--sm">
+                      @for (star of [1,2,3,4,5].slice(0, review.rating); track $index) {
+                        <i class="fa-solid fa-star"></i>
+                      }
+                    </span>
+                  </div>
+                  <span class="pd-muted">{{ review.createdAt | date: 'mediumDate' }}</span>
+                </div>
+                <p class="pd-review-body" dir="auto">{{ review.review }}</p>
+                @if (isMine(review)) {
+                  <div class="pd-review-actions">
+                    <button type="button" (click)="editReview(review)">Edit</button>
+                    <button type="button" class="is-danger" (click)="deleteReview(review)">Delete</button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="pd-muted">No reviews yet. Be the first to review this product.</p>
+        }
 
-        <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" class="border border-gray-300 rounded-lg p-3 mb-4">
-          <label class="block text-sm font-semibold mb-1" for="rating">Your rating</label>
-          <select id="rating" formControlName="rating" class="w-32 p-2 border border-gray-300 rounded mb-2">
+        @if (reviewPages > 1) {
+          <nav class="pd-pages" aria-label="Review pages">
+            @for (p of pages; track p) {
+              <button type="button" [class.is-active]="p === reviewPage" (click)="loadReviews(product._id, p)">{{ p }}</button>
+            }
+          </nav>
+        }
+
+        <form id="review-form" class="pd-review-form" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+          <h3>{{ editingReviewId ? 'Edit your review' : 'Write a review' }}</h3>
+
+          <label for="rating">Your rating</label>
+          <select id="rating" formControlName="rating">
             <option [ngValue]="5">5 stars</option>
             <option [ngValue]="4">4 stars</option>
             <option [ngValue]="3">3 stars</option>
@@ -72,70 +180,44 @@
             <option [ngValue]="1">1 star</option>
           </select>
 
-          <label class="block text-sm font-semibold mb-1" for="review">Your review</label>
-          <textarea id="review" formControlName="review" rows="3"
-                    class="w-full p-2 border border-gray-300 rounded mb-2"
-                    placeholder="What did you think of this product?"></textarea>
+          <label for="review">Your review</label>
+          <textarea id="review" formControlName="review" rows="3" placeholder="What did you think of this product?"></textarea>
 
           @if (reviewForm.get('review')?.touched && reviewForm.get('review')?.invalid) {
-            <p class="bg-red-100 border border-red-400 text-red-700 px-3 py-1.5 rounded text-sm mb-2">
-              Write between 3 and 500 characters.
-            </p>
+            <p class="pd-form-error">Write between 3 and 500 characters.</p>
           }
 
-          <div class="flex gap-2">
-            <button class="btn-main" type="submit" [disabled]="savingReview">
-              {{ editingReviewId ? 'Save changes' : 'Post review' }}
-            </button>
+          <div class="pd-review-form-actions">
+            <button type="submit" class="pd-add" [disabled]="savingReview">{{ editingReviewId ? 'Save changes' : 'Post review' }}</button>
             @if (editingReviewId) {
-              <button type="button" class="px-3 py-2 rounded border border-gray-300" (click)="cancelEdit()">Cancel</button>
+              <button type="button" class="pd-cancel" (click)="cancelEdit()">Cancel</button>
             }
           </div>
         </form>
-
-        @if (reviews.length) {
-          <div class="divide-y divide-gray-100">
-            @for (review of reviews; track review._id) {
-              <div class="py-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <span class="font-semibold text-sm">{{ reviewerName(review) }}</span>
-                    <span class="text-xs text-yellow-500 ml-2">
-                      @for (star of [1,2,3,4,5].slice(0, review.rating); track $index) {
-                        <i class="fa-solid fa-star"></i>
-                      }
-                    </span>
-                  </div>
-                  <span class="text-xs text-gray-500">{{ review.createdAt | date: 'mediumDate' }}</span>
-                </div>
-                <p class="text-sm mt-1">{{ review.review }}</p>
-
-                @if (isMine(review)) {
-                  <div class="flex gap-3 mt-1">
-                    <button type="button" class="text-xs text-main" (click)="editReview(review)">Edit</button>
-                    <button type="button" class="text-xs text-red-600" (click)="deleteReview(review)">Delete</button>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        } @else {
-          <p class="text-sm text-gray-500">No reviews yet. Be the first to review this product.</p>
-        }
-
-        @if (reviewPages > 1) {
-          <nav class="flex items-center justify-center gap-1 mt-4" aria-label="Review pages">
-            @for (p of pages; track p) {
-              <button class="px-3 py-1 rounded border"
-                      [class.bg-main]="p === reviewPage" [class.text-white]="p === reviewPage"
-                      [class.border-gray-300]="p !== reviewPage" [class.bg-white]="p !== reviewPage"
-                      (click)="loadReviews(product._id, p)">{{ p }}</button>
-            }
-          </nav>
-        }
       </div>
     </div>
+
+    @if (related.length) {
+      <div class="pd-related">
+        <div class="pd-related-head">
+          <h2>More from {{ product.category?.name }}</h2>
+          <a [routerLink]="['/categories', product.category?._id]">See all</a>
+        </div>
+        <div class="pd-related-grid">
+          @for (item of related; track item._id) {
+            <app-product-card [product]="item"></app-product-card>
+          }
+        </div>
+      </div>
+    }
   </section>
 } @else if (loading) {
-  <p class="text-center my-10 text-gray-500">Loading product...</p>
+  <p class="pd-loading">Loading product...</p>
+} @else {
+  <div class="pd-page">
+    <div class="pd-card pd-missing">
+      <h1>This product is not available</h1>
+      <a routerLink="/product" class="pd-add">Browse all products</a>
+    </div>
+  </div>
 }
