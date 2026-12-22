@@ -39,7 +39,7 @@
 
 .pd-stage {
   aspect-ratio: 1 / 1;
-  background: var(--surface-2);
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: 0.85rem;
   overflow: hidden;
@@ -67,7 +67,7 @@
   padding: 0;
   border-radius: 0.5rem;
   border: 1px solid var(--border);
-  background: var(--surface-2);
+  background: #fff;
   overflow: hidden;
   cursor: pointer;
 }
@@ -257,6 +257,17 @@
   background: var(--surface-2);
   color: var(--main-text);
   cursor: pointer;
+}
+
+.pd-summary {
+  margin: 1.1rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .pd-columns {
