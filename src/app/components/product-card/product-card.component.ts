@@ -11,7 +11,7 @@ import { WishlistService } from '../../core/services/wishlist.service';
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [RouterLink, CurrencyPipe, UpperCasePipe],
+  imports: [RouterLink, UpperCasePipe],
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.css',
 })
