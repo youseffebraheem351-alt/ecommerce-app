@@ -36,7 +36,7 @@ export class CategoryDetailsComponent implements OnInit, OnDestroy {
   sort = '';
 
   private categoryId = '';
-  private subcategoryId = '';
+  subcategoryId = '';
   private subs = new Subscription();
 
   constructor(private route: ActivatedRoute, private catalog: CatalogService, private productsService: ProductsService) {}
