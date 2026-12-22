@@ -43,8 +43,8 @@ export class CartComponent implements OnInit, OnDestroy {
     );
   }
 
-  updateCount(productId: string, count: number): void {
-    if (count < 1) return;
+  updateCount(productId: string | undefined, count: number): void {
+    if (!productId || count < 1) return;
     this.subs.add(
       this.cartService.updateCount(productId, count).subscribe({
         next: (res) => (this.cart = res.data),
@@ -52,7 +52,8 @@ export class CartComponent implements OnInit, OnDestroy {
     );
   }
 
-  remove(productId: string): void {
+  remove(productId: string | undefined): void {
+    if (!productId) return;
     this.subs.add(
       this.cartService.remove(productId).subscribe({
         next: (res) => {
