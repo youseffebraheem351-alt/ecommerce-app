@@ -1,84 +1,59 @@
-@if (cartData) {
-<section class="bg-gray-50 p-4 rounded-lg mx-auto shadow my-4 max-w-5xl w-full">
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-5xl">
 
-  <!-- Header -->
-  <div class="mb-4">
-    <h1 class="text-2xl font-bold">Shopping Cart</h1>
-    <p class="text-main font-semibold">
-      Total: {{cartData.totalCartPrice | currency:'GBP'}}
-    </p>
-  </div>
-
-  <!-- Cart Container -->
-  <div class="bg-white rounded-lg shadow divide-y">
-
-    @for (item of cartData.products; track item.product._id) {
-
-      <div class="flex items-center gap-4 p-4">
-
-        <!-- Image -->
-        <img
-          [src]="item.product.imageCover"
-          [alt]="item.product.title"
-          class="w-20 h-20 object-cover rounded-md border"
-        />
-
-        <!-- Info -->
-        <div class="flex-1">
-          <h2 class="font-semibold text-gray-800">
-            {{item.product.title}}
-          </h2>
-
-          <p class="text-main font-bold">
-            {{item.price | currency:'GBP'}}
-          </p>
-
-          <button
-            (click)="removeitem(item.product._id)"
-            class="text-sm text-red-500 hover:underline mt-1">
-            Remove
-          </button>
+    @if (cart && cart.products?.length) {
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h1 class="text-xl font-bold">Shopping cart</h1>
+          <button class="text-sm text-red-600" (click)="clear()">Clear cart</button>
         </div>
 
-        <!-- Quantity -->
-        <div class="flex items-center gap-2">
-
-          <button
-            (click)="updatequant(item.product._id ,item.count + 1)"
-            class="w-8 h-8 border rounded hover:bg-gray-100">
-            +
-          </button>
-
-          <span class="font-bold w-6 text-center">
-            {{item.count}}
-          </span>
-
-          @if (item.count > 1) {
-            <button
-              (click)="updatequant(item.product._id ,item.count - 1)"
-              class="w-8 h-8 border rounded hover:bg-gray-100">
-              -
-            </button>
+        <div class="divide-y divide-gray-100">
+          @for (item of cart.products; track item._id) {
+            <div class="flex items-center gap-3 py-3">
+              <img [src]="item.product?.imageCover" [alt]="item.product?.title"
+                   class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded border">
+              <div class="flex-1 min-w-0">
+                <a [routerLink]="['/Prouductdetails', item.product?._id]" class="font-semibold block truncate">{{ item.product?.title }}</a>
+                <span class="text-sm text-main">{{ item.price }} EGP</span>
+                <button class="block text-xs text-red-600 mt-1" (click)="remove(item.product?._id)">Remove</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button class="w-8 h-8 border rounded hover:bg-gray-100" (click)="updateCount(item.product?._id, item.count + 1)" aria-label="Increase quantity">+</button>
+                <span class="font-bold w-6 text-center">{{ item.count }}</span>
+                <button class="w-8 h-8 border rounded hover:bg-gray-100" [disabled]="item.count <= 1"
+                        (click)="updateCount(item.product?._id, item.count - 1)" aria-label="Decrease quantity">-</button>
+              </div>
+            </div>
           }
-
         </div>
 
+        <div class="border-t border-gray-100 mt-3 pt-3 flex flex-col sm:flex-row gap-3 sm:items-end sm:justify-between">
+          <div class="flex gap-2">
+            <input [(ngModel)]="couponName" type="text" placeholder="Coupon code"
+                   class="p-2.5 border border-gray-300 rounded-lg w-40">
+            <button class="px-3 py-2 rounded border border-gray-300 text-sm" [disabled]="applyingCoupon" (click)="applyCoupon()">
+              Apply coupon
+            </button>
+          </div>
+
+          <div class="text-right">
+            @if (discount > 0) {
+              <p class="text-sm text-gray-500 line-through">{{ cart.totalCartPrice }} EGP</p>
+              <p class="text-sm text-green-600">Discount {{ discount }} EGP</p>
+            }
+            <p class="text-lg font-bold">Total: {{ total }} EGP</p>
+            <a [routerLink]="['/checkout', cart._id]" class="btn-main inline-block mt-2">Proceed to checkout</a>
+          </div>
+        </div>
       </div>
-
+    } @else if (!loading) {
+      <div class="bg-white rounded-lg shadow p-8 text-center">
+        <p class="text-lg font-semibold">Your cart is empty</p>
+        <a routerLink="/product" class="btn-main inline-block mt-3">Start shopping</a>
+      </div>
+    } @else {
+      <p class="text-sm text-gray-500">Loading your cart...</p>
     }
-
   </div>
-
-  <!-- Checkout -->
-  @if (cartData.products.length) {
-    <div class="flex justify-end mt-5">
-      <button
-        [routerLink]="['/checkout' ,cartData._id]"
-        class="btn-main px-10 py-2">
-        Checkout
-      </button>
-    </div>
-  }
-
 </section>
-}

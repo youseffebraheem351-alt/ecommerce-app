@@ -1,61 +1,104 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CartService } from '../../core/servies4/cart.service';
-import { Subscription } from 'rxjs';
-import { Icart } from '../../core/interface/icart';
-import { CurrencyPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+import { Cart } from '../../core/models/api';
+import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CurrencyPipe , RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './cart.component.html',
-  styleUrl: './cart.component.css'
+  styleUrl: './cart.component.css',
 })
-export class CartComponent implements OnInit , OnDestroy{
-constructor(private _CartService:CartService){}
-cartData:Icart |null = null
-cartsub!:Subscription
+export class CartComponent implements OnInit, OnDestroy {
+  cart: Cart | null = null;
+  loading = true;
+  couponName = '';
+  applyingCoupon = false;
 
-ngOnInit(): void {
-   this.cartsub = this._CartService.getUserCarts().subscribe({
-    next:(res)=>{console.log(res.data
-    )
-      this.cartData=res.data
+  private subs = new Subscription();
 
-    },
-    error:(err)=>{console.log(err);
-    }
-  })
-}
+  constructor(private cartService: CartService, private toastr: ToastrService) {}
 
-ngOnDestroy(): void {
-  this.cartsub?.unsubscribe()
-}
+  ngOnInit(): void {
+    this.load();
+  }
 
-removeitem(productId:string):void{
-  this._CartService.deleteItem(productId).subscribe({
-    next:(res)=>{console.log(res)
-      this._CartService.cartcount.next(res.numOfCartItems)
-      this.cartData=res.data
-    },
-    error:(err)=>{console.log(err);
-    }
-  })
-}
- 
-updatequant(productId:string , count:number):void{
-if(count > 0){
-  this._CartService.updateCarts(productId , count).subscribe({
-    next:(res)=>{console.log(res);
-      this.cartData=res.data
+  load(): void {
+    this.loading = true;
+    this.subs.add(
+      this.cartService.getCart().subscribe({
+        next: (res) => {
+          this.cart = res.data;
+          this.loading = false;
+        },
+        error: () => {
+          this.cart = null;
+          this.loading = false;
+        },
+      }),
+    );
+  }
 
+  updateCount(productId: string, count: number): void {
+    if (count < 1) return;
+    this.subs.add(
+      this.cartService.updateCount(productId, count).subscribe({
+        next: (res) => (this.cart = res.data),
+      }),
+    );
+  }
 
-    },
-    error:(err)=>{console.log(err);
-    }
+  remove(productId: string): void {
+    this.subs.add(
+      this.cartService.remove(productId).subscribe({
+        next: (res) => {
+          this.cart = res.data;
+          this.toastr.info('Item removed', 'FreshCart', { timeOut: 2000 });
+        },
+      }),
+    );
+  }
 
-  })
-}
-}
+  clear(): void {
+    this.subs.add(
+      this.cartService.clear().subscribe({
+        next: () => {
+          this.cart = null;
+          this.toastr.info('Cart cleared', 'FreshCart', { timeOut: 2000 });
+        },
+      }),
+    );
+  }
+
+  applyCoupon(): void {
+    if (!this.couponName.trim()) return;
+    this.applyingCoupon = true;
+    this.subs.add(
+      this.cartService.applyCoupon(this.couponName.trim()).subscribe({
+        next: (res) => {
+          this.cart = res.data;
+          this.applyingCoupon = false;
+          this.toastr.success('Coupon applied', 'FreshCart', { timeOut: 2000 });
+        },
+        error: () => (this.applyingCoupon = false),
+      }),
+    );
+  }
+
+  get total(): number {
+    return this.cart?.totalAfterDiscount ?? this.cart?.totalCartPrice ?? 0;
+  }
+
+  get discount(): number {
+    if (!this.cart?.totalAfterDiscount) return 0;
+    return (this.cart.totalCartPrice ?? 0) - this.cart.totalAfterDiscount;
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+  }
 }
