@@ -24,11 +24,10 @@ function clearStoredSession(): boolean {
 }
 
 export const resErrorInterceptor: HttpInterceptorFn = (req, next) => {
-
-  const _ToastrService = inject(ToastrService)
+  const toastr = inject(ToastrService);
 
   return next(req).pipe(
-    catchError((error)=>{
+    catchError((error) => {
       const message = error?.error?.message;
 
       if (typeof message === 'string' && EXPIRED_TOKEN.test(message)) {
@@ -44,14 +43,13 @@ export const resErrorInterceptor: HttpInterceptorFn = (req, next) => {
             /* storage unavailable */
           }
         }
-        return throwError( ()=> error)
+        return throwError(() => error);
       }
 
       if (typeof message === 'string' && message) {
-        _ToastrService.error(message, 'FreshCart')
+        toastr.error(message, 'FreshCart');
       }
-      return throwError( ()=> error)
-
-    })
+      return throwError(() => error);
+    }),
   );
 };
