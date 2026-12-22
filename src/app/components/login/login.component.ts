@@ -4,8 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../core/services/auth.service';
-import { CartService } from '../../core/services/cart.service';
-import { WishlistService } from '../../core/services/wishlist.service';
 
 @Component({
   selector: 'app-login',
@@ -26,8 +24,6 @@ export class LoginComponent implements OnDestroy {
 
   constructor(
     private auth: AuthService,
-    private cart: CartService,
-    private wishlist: WishlistService,
     private router: Router,
     private toastr: ToastrService,
   ) {}
@@ -42,8 +38,6 @@ export class LoginComponent implements OnDestroy {
     this.sub = this.auth.signIn({ email: this.loginForm.value.email!, password: this.loginForm.value.password! }).subscribe({
       next: (res) => {
         this.loading = false;
-        this.cart.refresh();
-        this.wishlist.refresh();
         this.toastr.success(res.message || 'Welcome back', 'FreshCart');
         this.router.navigateByUrl('/home');
       },
