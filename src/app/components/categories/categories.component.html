@@ -1,36 +1,25 @@
-<div class="my-24">
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 bg-gray-50 py-10 mt-15 mb-28">
-
-    @for (item of categData; track item._id) {
-      <div 
-        (click)="allCategId(item._id)" 
-        class="my-5 h-full product cursor-pointer bg-gray-50 border border-gray-100 shadow">
-
-        <img class="rounded-lg w-full h-auto sm:w-80 sm:h-96"
-             [src]="item.image"
-             alt="{{item.name}}" />
-
-        <div class="p-2">
-          <h2 class="text-center">{{item.name}}</h2>
-        </div>
-
-      </div>
-    }
-
-  </div>
-
-  @if (categId) {
-    <div class="my-5 h-full product bg-gray-50 border border-gray-100 shadow"> 
-      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-7 p-4">
-        <h2 class="bg-gray-200 py-2 px-8 text-center">
-          {{categId.name}}
-        </h2>
-        <h2 class="bg-gray-200 py-2 px-8 text-center">
-          {{categId.slug}}
-        </h2>
-      </div>
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-7xl">
+    <div class="flex items-center justify-between mb-3">
+      <h1 class="text-xl font-bold">Categories</h1>
+      <a routerLink="/subcategories" class="text-main text-sm">Browse subcategories</a>
     </div>
-  }
 
-</div>
+    @if (categories.length) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+        @for (category of categories; track category._id) {
+          <a [routerLink]="['/categories', category._id]"
+             class="bg-white rounded-lg shadow overflow-hidden product">
+            <img [src]="category.image" [alt]="category.name" class="w-full h-36 object-cover">
+            <div class="p-3 text-center">
+              <h2 class="font-semibold">{{ category.name }}</h2>
+              <span class="text-xs text-main">View products</span>
+            </div>
+          </a>
+        }
+      </div>
+    } @else if (loading) {
+      <p class="text-sm text-gray-500">Loading categories...</p>
+    }
+  </div>
+</section>

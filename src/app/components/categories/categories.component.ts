@@ -1,56 +1,28 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CategoriesService } from '../../servies6/categories.service';
-import { Subscription } from 'rxjs';
-import { Icategories } from '../../core/interface/icategories';
+import { Component, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Category } from '../../core/models/api';
+import { CatalogService } from '../../core/services/catalog.service';
 
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './categories.component.html',
-  styleUrl: './categories.component.css'
+  styleUrl: './categories.component.css',
 })
 export class CategoriesComponent implements OnInit {
-  categData:Icategories[]=[];
-  categId!:Icategories;
-  
-  
-  constructor(private _CategoriesService:CategoriesService){}
-  
-    ngOnInit(): void {
-  
-      if(typeof localStorage != 'undefined'){
-        localStorage.setItem('currentpage' , '/categories')}
-  
-  this.getCategories()
-    }
-  
-  
-    getCategories(){
-      
-  
-      this._CategoriesService.getallcategrios().subscribe({
-        next:((data)=>{
-          console.log(data.data);
-          this.categData = data.data;
-          
-  
-        }),
-    
-      })
-    }
-  
-    allCategId(id:string){
-      
-      this._CategoriesService.getCategoriesId(id).subscribe({
-        next:((data)=>{
-          console.log(data);
-          this.categId=data.data
-          
-  
-        }),
-  
-      })
-  
-    }
+  categories: Category[] = [];
+  loading = true;
+
+  constructor(private catalog: CatalogService) {}
+
+  ngOnInit(): void {
+    this.catalog.getCategories({ limit: 40 }).subscribe({
+      next: (res) => {
+        this.categories = res.data ?? [];
+        this.loading = false;
+      },
+      error: () => (this.loading = false),
+    });
+  }
 }
