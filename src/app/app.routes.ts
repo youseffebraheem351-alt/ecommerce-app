@@ -39,7 +39,7 @@ export const routes: Routes = [
       { path: 'brand/:id', component: BrandDetailsComponent, title: 'FreshCart | Brand' },
       // Opening a product is where an account starts, so a guest lands on the sign-up page.
       {
-        path: 'Prouductdetails/:p-id',
+        path: 'productdetails/:id',
         component: ProuductdetailsComponent,
         title: 'FreshCart | Product',
         canActivate: [authGuard],
@@ -64,5 +64,7 @@ export const routes: Routes = [
       { path: 'forgot-password', component: ForgotPasswordComponent, title: 'FreshCart | Reset password' },
     ],
   },
+  // Old product links keep working: the misspelled path forwards to the real one.
+  { path: 'Prouductdetails/:p-id', redirectTo: 'productdetails/:p-id' },
   { path: '**', component: NotfoundComponent, title: 'FreshCart | Not found' },
 ];

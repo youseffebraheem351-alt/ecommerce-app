@@ -49,7 +49,7 @@ export class ProuductdetailsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subs.add(
       this.route.paramMap.subscribe((params) => {
-        const id = params.get('p-id');
+        const id = params.get('id');
         if (!id) return;
         this.quantity = 1;
         this.loadProduct(id);

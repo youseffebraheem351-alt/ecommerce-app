@@ -11,13 +11,13 @@
        aria-hidden="true"></i>
   </button>
 
-  <a [routerLink]="['/Prouductdetails', product._id]" class="block product-img w-full">
+  <a [routerLink]="['/productdetails', product._id]" class="block product-img w-full">
     <img [src]="product.imageCover" class="w-full h-40 object-contain rounded-sm" [alt]="product.title" loading="lazy">
   </a>
 
   <div class="product-caption mt-2 text-center w-full flex-1">
     <h2 class="text-xs text-main">{{ product.category?.name | uppercase }}</h2>
-    <a [routerLink]="['/Prouductdetails', product._id]" class="block">
+    <a [routerLink]="['/productdetails', product._id]" class="block">
       <h3 class="text-base font-bold leading-tight mt-1">{{ product.title }}</h3>
     </a>
 

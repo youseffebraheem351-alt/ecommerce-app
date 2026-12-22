@@ -14,7 +14,7 @@
               <img [src]="item.product?.imageCover" [alt]="item.product?.title"
                    class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded border">
               <div class="flex-1 min-w-0">
-                <a [routerLink]="['/Prouductdetails', item.product?._id]" class="font-semibold block truncate">{{ item.product?.title }}</a>
+                <a [routerLink]="['/productdetails', item.product?._id]" class="font-semibold block truncate">{{ item.product?.title }}</a>
                 <span class="text-sm text-main">{{ item.price }} EGP</span>
                 <button class="block text-xs text-red-600 mt-1" (click)="remove(item.product?._id)">Remove</button>
               </div>
