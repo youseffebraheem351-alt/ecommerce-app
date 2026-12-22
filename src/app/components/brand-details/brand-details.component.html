@@ -1,0 +1,37 @@
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-7xl">
+    @if (brand) {
+      <div class="bg-white rounded-lg shadow p-4 mb-4 flex items-center gap-4">
+        <img [src]="brand.image" [alt]="brand.name" class="w-20 h-20 object-contain">
+        <div>
+          <h1 class="text-xl font-bold">{{ brand.name }}</h1>
+          <p class="text-sm text-gray-600">{{ total }} products</p>
+          <a routerLink="/product" [queryParams]="{ brand: brand._id }" class="text-main text-sm">Open in product browser</a>
+        </div>
+      </div>
+    }
+
+    @if (products.length) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+        @for (product of products; track product._id) {
+          <app-product-card [product]="product"></app-product-card>
+        }
+      </div>
+    } @else if (!loading) {
+      <div class="bg-white rounded-lg shadow p-8 text-center">No products for this brand yet.</div>
+    }
+
+    @if (numberOfPages > 1 && brand) {
+      <nav class="flex items-center justify-center gap-1 mt-5" aria-label="Pages">
+        <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === 1" (click)="loadProducts(brand._id, page - 1)">Previous</button>
+        @for (p of pages; track p) {
+          <button class="px-3 py-1.5 rounded border"
+                  [class.bg-main]="p === page" [class.text-white]="p === page"
+                  [class.border-gray-300]="p !== page" [class.bg-white]="p !== page"
+                  (click)="loadProducts(brand._id, p)">{{ p }}</button>
+        }
+        <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === numberOfPages" (click)="loadProducts(brand._id, page + 1)">Next</button>
+      </nav>
+    }
+  </div>
+</section>
