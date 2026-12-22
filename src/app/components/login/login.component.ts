@@ -1,75 +1,60 @@
-import { NgClass } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule , Validators} from '@angular/forms';
-import { AuthService } from '../../core/services/auth.service';
-import { Route, Router } from '@angular/router';
+import { Component, OnDestroy } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+import { AuthService } from '../../core/services/auth.service';
+import { CartService } from '../../core/services/cart.service';
+import { WishlistService } from '../../core/services/wishlist.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule  ,NgClass],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: './login.component.css',
 })
-export class LoginComponent implements OnInit , OnDestroy{
-  loginsub!:Subscription
-  intervalid!:any
-  constructor(private _AuthService:AuthService ,private _Router:Router){}
-  ngOnInit(): void {
-    this.login()
-  }
-  
-    resmessage!:string
-    loading:boolean=false
-  loginUser:FormGroup= new FormGroup({
-    
-    email:new FormControl(null , [Validators.required , Validators.email]),
-    password:new FormControl(null , [Validators.required , Validators.pattern(/^\w{6}$/)]),
-    
-  }  )
-  
-  
+export class LoginComponent implements OnDestroy {
+  loading = false;
+  resmessage = '';
+  private sub?: Subscription;
 
-  
-login(){
-    if(this.loginUser.valid){
-      this.loading=true
-      console.log(this.loginUser);
-      this.loginsub =  this._AuthService.loginuser(this.loginUser.value).subscribe({
-        next:(res)=>{
-          console.log(res)
-          this.resmessage =res.message;
-          this.loading=false
+  loginForm = new FormGroup({
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+  });
 
-           localStorage.setItem('token',res.token)
+  constructor(
+    private auth: AuthService,
+    private cart: CartService,
+    private wishlist: WishlistService,
+    private router: Router,
+    private toastr: ToastrService,
+  ) {}
 
-
-          // sessionStorage.setItem('token',res.token)
-          this._AuthService.saveduser()
-  
-          
-         this.intervalid = setInterval(()=>{
-            this._Router.navigate(['/home'])
-
-          }, 2000)
-  
-          
-  
-        },
-        error:(error)=>{console.log(error.error.message)
-          this.resmessage = error.error.message;
-          this.loading=false
-        }
-      })
+  login(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
     }
-   
-    
+    this.loading = true;
+    this.resmessage = '';
+    this.sub = this.auth.signIn({ email: this.loginForm.value.email!, password: this.loginForm.value.password! }).subscribe({
+      next: (res) => {
+        this.loading = false;
+        this.cart.refresh();
+        this.wishlist.refresh();
+        this.toastr.success(res.message || 'Welcome back', 'FreshCart');
+        this.router.navigateByUrl('/home');
+      },
+      error: (err) => {
+        this.loading = false;
+        this.resmessage = err?.error?.message ?? 'Could not sign you in.';
+      },
+    });
   }
-  ngOnDestroy(): void {
-    clearInterval(this.intervalid)
-    this.loginsub?.unsubscribe()
-  }
-  
 
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
 }
