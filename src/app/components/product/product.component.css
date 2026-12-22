@@ -1,0 +1,5 @@
+select,
+input {
+  color: var(--text);
+  background-color: var(--surface);
+}

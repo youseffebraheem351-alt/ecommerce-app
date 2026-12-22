@@ -1,79 +1,171 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { SearchPipe } from '../../core/pipes/search.pipe';
-import { UpperCasePipe } from '@angular/common';
-import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { AuthService } from '../../core/services/auth.service';
-import { Iproduct } from '../../core/interface/iproduct';
-import { ProductService } from '../../servies6/product.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CartService } from '../../core/servies4/cart.service';
+import { Brand, Category, Product, Subcategory } from '../../core/models/api';
+import { CatalogService } from '../../core/services/catalog.service';
+import { ProductsService } from '../../core/services/products.service';
+import { ProductCardComponent } from '../product-card/product-card.component';
+
+const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-product',
   standalone: true,
-  imports: [RouterLink , SearchPipe ,FormsModule ,UpperCasePipe],
+  imports: [FormsModule, RouterLink, ProductCardComponent],
   templateUrl: './product.component.html',
-  styleUrl: './product.component.css'
+  styleUrl: './product.component.css',
 })
-export class ProductComponent implements OnInit {
-  constructor(private _ProductService:ProductService , private _CartService:CartService , private _ToastrService: ToastrService , public auth: AuthService , private _Router: Router){}
-productData!:Iproduct[]
-productsub !:Subscription
-catsub!:Subscription
-searchinput:string =''
+export class ProductComponent implements OnInit, OnDestroy {
+  products: Product[] = [];
+  categories: Category[] = [];
+  subcategories: Subcategory[] = [];
+  brands: Brand[] = [];
 
-getProduct():void{
-  this.productsub= this._ProductService.getallproduct().subscribe({
-    next:(res)=>
-      {
-      
-      console.log(res.data.slice(0,20))
-      this.productData= res.data.slice(0,20)
+  keyword = '';
+  categoryId = '';
+  subcategoryId = '';
+  brandId = '';
+  sort = '';
+  minPrice: number | null = null;
+  maxPrice: number | null = null;
 
+  page = 1;
+  numberOfPages = 1;
+  total = 0;
+  loading = false;
 
-      
-    },
-    
-  })
+  private subs = new Subscription();
 
+  constructor(
+    private productsService: ProductsService,
+    private catalog: CatalogService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {}
 
-  this.catsub = this._ProductService.getallproduct().subscribe({
-    next:(res)=>{console.log(res.data)
-      this.productData =res.data
-    },
-  
-  })
-}
+  ngOnInit(): void {
+    this.subs.add(
+      this.catalog.getCategories({ limit: 40 }).subscribe({ next: (res) => (this.categories = res.data ?? []) }),
+    );
+    this.subs.add(this.catalog.getBrands({ limit: 60 }).subscribe({ next: (res) => (this.brands = res.data ?? []) }));
 
-ngOnInit(): void {
-  this.getProduct()
-}
-
-
-
-getCart(productId:string) {
-  if (!this.auth.isLoggedIn) {
-    this._Router.navigateByUrl('/Register');
-    return;
+    this.subs.add(
+      this.route.queryParamMap.subscribe((params) => {
+        this.keyword = params.get('keyword') ?? '';
+        this.categoryId = params.get('category') ?? '';
+        this.subcategoryId = params.get('subcategory') ?? '';
+        this.brandId = params.get('brand') ?? '';
+        this.sort = params.get('sort') ?? '';
+        this.page = Number(params.get('page') ?? 1) || 1;
+        this.loadSubcategories();
+        this.loadProducts();
+      }),
+    );
   }
 
-  this._CartService.addCarts(productId).subscribe({
-    next:(res)=>{console.log(res)
+  private loadSubcategories(): void {
+    const params = this.categoryId ? { category: this.categoryId, limit: 60 } : { limit: 60 };
+    this.subs.add(this.catalog.getSubcategories(params).subscribe({ next: (res) => (this.subcategories = res.data ?? []) }));
+  }
 
-      this._CartService.cartcount.next(res.numOfCartItems)  
-      console.log(this._CartService.cartcount);
-      
-      
-      
+  private loadProducts(): void {
+    this.loading = true;
 
-      this._ToastrService.info(res.message, 'fresh cart' , {timeOut:2000 , closeButton:true})
-    },
-  
-  })
+    // The API has no keyword search, so a search reads the catalogue and filters it here.
+    const query = this.keyword
+      ? { limit: 100, page: 1, sort: this.sort || undefined, category: this.categoryId || undefined, subcategory: this.subcategoryId || undefined, brand: this.brandId || undefined }
+      : {
+          limit: PAGE_SIZE,
+          page: this.page,
+          sort: this.sort || undefined,
+          category: this.categoryId || undefined,
+          subcategory: this.subcategoryId || undefined,
+          brand: this.brandId || undefined,
+          minPrice: this.minPrice ?? undefined,
+          maxPrice: this.maxPrice ?? undefined,
+        };
 
-}
+    this.subs.add(
+      this.productsService.getProducts(query).subscribe({
+        next: (res) => {
+          let items = res.data ?? [];
+          if (this.keyword) {
+            const needle = this.keyword.trim().toLowerCase();
+            items = items.filter(
+              (p) =>
+                p.title?.toLowerCase().includes(needle) ||
+                p.category?.name?.toLowerCase().includes(needle) ||
+                p.brand?.name?.toLowerCase().includes(needle),
+            );
+            if (this.minPrice != null) items = items.filter((p) => p.price >= this.minPrice!);
+            if (this.maxPrice != null) items = items.filter((p) => p.price <= this.maxPrice!);
+            this.numberOfPages = 1;
+          } else {
+            this.numberOfPages = res.metadata?.numberOfPages || 1;
+          }
+          this.total = this.keyword ? items.length : res.results ?? items.length;
+          this.products = items;
+          this.loading = false;
+        },
+        error: () => (this.loading = false),
+      }),
+    );
+  }
 
+  /** Applies the filters to the URL, so a filtered page can be shared and reloaded. */
+  applyFilters(resetPage = true): void {
+    this.router.navigate(['/product'], {
+      queryParams: {
+        keyword: this.keyword || null,
+        category: this.categoryId || null,
+        subcategory: this.subcategoryId || null,
+        brand: this.brandId || null,
+        sort: this.sort || null,
+        page: resetPage ? null : this.page,
+      },
+    });
+  }
+
+  onCategoryChange(): void {
+    this.subcategoryId = '';
+    this.applyFilters();
+  }
+
+  onPriceChange(): void {
+    this.applyFilters();
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.numberOfPages) return;
+    this.router.navigate(['/product'], {
+      queryParams: {
+        keyword: this.keyword || null,
+        category: this.categoryId || null,
+        subcategory: this.subcategoryId || null,
+        brand: this.brandId || null,
+        sort: this.sort || null,
+        page: page > 1 ? page : null,
+      },
+    });
+  }
+
+  clearFilters(): void {
+    this.keyword = '';
+    this.categoryId = '';
+    this.subcategoryId = '';
+    this.brandId = '';
+    this.sort = '';
+    this.minPrice = null;
+    this.maxPrice = null;
+    this.router.navigate(['/product']);
+  }
+
+  get pages(): number[] {
+    return Array.from({ length: this.numberOfPages }, (_, i) => i + 1);
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+  }
 }

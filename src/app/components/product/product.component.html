@@ -1,53 +1,114 @@
-<section class="px-4">
-  <div class="max-w-screen-xl mx-auto p-4">
-    <input
-      [(ngModel)]="searchinput"
-      type="text"
-      placeholder="Search by name ....."
-      class="block w-full sm:w-96 p-3 m-5 form-control mx-auto border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-    />
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-7xl">
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-      @for (product of (productData | search:searchinput); track product._id) {
+    <div class="bg-white rounded-lg shadow p-4 mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-end gap-3">
 
-        <div class="product rounded-lg p-5 bg-white shadow-md">
-
-          <div [routerLink]="['/Prouductdetails', product._id]">
-
-            <img
-              [src]="product.imageCover"
-              class="w-full rounded-sm"
-              [alt]="product.title"
-            />
-
-            <div class="product-caption mt-2">
-              <h2 class="text-sm text-main">
-                {{product.category?.name ? product.category.name.toUpperCase() : ''}}
-              </h2>
-
-              <h1 class="text-lg font-bold">
-                {{ (product.title || '').split(' ').slice(0,2).join(' ') }}
-              </h1>
-
-              <div class="flex justify-between items-center mt-2">
-                <span class="text-gray-700 font-medium">
-                  {{product.price}} EGP
-                </span>
-
-                @if (product.ratingsAverage != null) {
-                  <span>{{product.ratingsAverage}}</span>
-                }
-              </div>
-            </div>
-
-          </div>
-
-          <button class="btn-main w-32 mt-3 whitespace-nowrap" (click)="getCart(product._id)">
-            Add to Cart
-          </button>
-
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-gray-600 mb-1" for="kw">Search</label>
+          <input id="kw" [(ngModel)]="keyword" (keyup.enter)="applyFilters()" type="search"
+                 placeholder="Search by product, category or brand"
+                 class="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
         </div>
-      }
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1" for="cat">Category</label>
+          <select id="cat" [(ngModel)]="categoryId" (change)="onCategoryChange()"
+                  class="w-full lg:w-44 p-2.5 border border-gray-300 rounded-lg">
+            <option value="">All categories</option>
+            @for (category of categories; track category._id) {
+              <option [value]="category._id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1" for="sub">Subcategory</label>
+          <select id="sub" [(ngModel)]="subcategoryId" (change)="applyFilters()"
+                  class="w-full lg:w-44 p-2.5 border border-gray-300 rounded-lg">
+            <option value="">All subcategories</option>
+            @for (sub of subcategories; track sub._id) {
+              <option [value]="sub._id">{{ sub.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1" for="br">Brand</label>
+          <select id="br" [(ngModel)]="brandId" (change)="applyFilters()"
+                  class="w-full lg:w-40 p-2.5 border border-gray-300 rounded-lg">
+            <option value="">All brands</option>
+            @for (brand of brands; track brand._id) {
+              <option [value]="brand._id">{{ brand.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1" for="sort">Sort by</label>
+          <select id="sort" [(ngModel)]="sort" (change)="applyFilters()"
+                  class="w-full lg:w-40 p-2.5 border border-gray-300 rounded-lg">
+            <option value="">Newest</option>
+            <option value="-price">Price: high to low</option>
+            <option value="price">Price: low to high</option>
+            <option value="-ratingsAverage">Top rated</option>
+            <option value="-sold">Best selling</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1" for="min">Min price</label>
+            <input id="min" [(ngModel)]="minPrice" (change)="onPriceChange()" type="number" min="0"
+                   class="w-24 p-2.5 border border-gray-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1" for="max">Max price</label>
+            <input id="max" [(ngModel)]="maxPrice" (change)="onPriceChange()" type="number" min="0"
+                   class="w-24 p-2.5 border border-gray-300 rounded-lg">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-3">
+        <p class="text-sm text-gray-600">
+          @if (!loading) {
+            {{ total }} product{{ total === 1 ? '' : 's' }} found
+          } @else {
+            Loading products...
+          }
+        </p>
+        <button type="button" class="text-sm text-main" (click)="clearFilters()">Clear filters</button>
+      </div>
     </div>
+
+    @if (products.length) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+        @for (product of products; track product._id) {
+          <app-product-card [product]="product"></app-product-card>
+        }
+      </div>
+    } @else if (!loading) {
+      <div class="bg-white rounded-lg shadow p-8 text-center">
+        <p class="text-lg font-semibold">No products match these filters</p>
+        <button class="btn-main mt-3" (click)="clearFilters()">Show all products</button>
+      </div>
+    }
+
+    @if (numberOfPages > 1) {
+      <nav class="flex items-center justify-center gap-1 mt-5" aria-label="Pages">
+        <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === 1" (click)="goToPage(page - 1)">Previous</button>
+        @for (p of pages; track p) {
+          <button class="px-3 py-1.5 rounded border"
+                  [class.bg-main]="p === page"
+                  [class.text-white]="p === page"
+                  [class.border-gray-300]="p !== page"
+                  [class.bg-white]="p !== page"
+                  (click)="goToPage(p)">{{ p }}</button>
+        }
+        <button class="px-3 py-1.5 rounded border border-gray-300 bg-white" [disabled]="page === numberOfPages" (click)="goToPage(page + 1)">Next</button>
+      </nav>
+    }
+
   </div>
 </section>
