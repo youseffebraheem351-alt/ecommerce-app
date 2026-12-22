@@ -43,6 +43,6 @@ export class WishlistService {
 
   private sync(res: WishlistResponse): void {
     const ids = Array.isArray(res?.data) ? res.data : [];
-    if (typeof ids[0] === 'string') this.idsSignal.set(ids as string[]);
+    this.idsSignal.set(ids.map((item) => typeof item === 'string' ? item : item._id));
   }
 }
