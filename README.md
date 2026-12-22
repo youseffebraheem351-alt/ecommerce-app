@@ -11,7 +11,7 @@ An Angular 17 storefront for the Route e-commerce API. Visitors browse the catal
 - **Cart** — add, change quantity, remove, clear, apply a coupon, running item count in the header.
 - **Wishlist** — add and remove products, hearts on every product card.
 - **Addresses** — saved addresses on the account page, reusable at checkout.
-- **Checkout** — cash on delivery or card through the API's hosted checkout session.
+- **Checkout** — card through the API's hosted checkout session. Review the full total on the payment page before paying.
 - **Orders** — order history with items, totals and delivery state.
 - **Reviews** — read reviews on a product, post one, edit or delete your own.
 - **Dark and light theme** — remembered between visits.
