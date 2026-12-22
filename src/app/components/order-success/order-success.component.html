@@ -1,11 +1,11 @@
 <section class="px-3 sm:px-4 my-10">
   <div class="mx-auto max-w-lg bg-white rounded-lg shadow p-8 text-center">
     <i class="fa-solid fa-circle-check text-5xl text-green-600" aria-hidden="true"></i>
-    <h1 class="text-xl font-bold mt-3">Thank you, your order is confirmed</h1>
+    <h1 class="text-xl font-bold mt-3">Check your order status</h1>
     @if (isCard) {
-      <p class="text-sm text-gray-600 mt-2">Your card payment went through and the order is on its way to the shop.</p>
+      <p class="text-sm text-gray-600 mt-2">Check My orders to see whether your order and payment have been recorded.</p>
     } @else if (reference) {
-      <p class="text-sm text-gray-600 mt-2">Order #{{ reference.slice(-6).toUpperCase() }} was placed. You can follow it from your orders page.</p>
+      <p class="text-sm text-gray-600 mt-2">Order #{{ reference.slice(-6).toUpperCase() }} can be checked on your orders page.</p>
     }
     <div class="flex flex-col sm:flex-row gap-2 justify-center mt-4">
       <a routerLink="/allorders" class="btn-main">My orders</a>
