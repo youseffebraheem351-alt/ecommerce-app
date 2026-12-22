@@ -8,8 +8,8 @@ export const authGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const platformId = inject(PLATFORM_ID);
 
-  // The server render has no session, so it never blocks a page that the browser then shows.
-  if (!isPlatformBrowser(platformId)) return true;
+  // Protected routes are only activated in the browser, where the session lives.
+  if (!isPlatformBrowser(platformId)) return false;
 
   if (auth.isLoggedIn) return true;
 
