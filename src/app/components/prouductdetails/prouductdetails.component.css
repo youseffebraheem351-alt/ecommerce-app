@@ -259,23 +259,19 @@
   cursor: pointer;
 }
 
-.pd-summary {
-  margin: 1.1rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.pd-details {
+  margin-top: 1.35rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.pd-details h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
 }
 
-.pd-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+.pd-reviews {
   margin-top: 1.25rem;
-  align-items: start;
 }
 
 .pd-card {
@@ -504,9 +500,6 @@
     grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
     padding: 1.5rem;
     gap: 2rem;
-  }
-  .pd-columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   }
   .pd-related-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));

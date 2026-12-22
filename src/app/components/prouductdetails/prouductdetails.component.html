@@ -101,24 +101,22 @@
           </button>
         </div>
 
-        <p class="pd-summary" dir="auto">{{ product.description }}</p>
+        <div class="pd-details">
+          <h2>Product details</h2>
+          <p class="pd-description" dir="auto">{{ product.description }}</p>
+          <dl class="pd-specs">
+            <div><dt>Category</dt><dd>{{ product.category?.name || '-' }}</dd></div>
+            <div><dt>Subcategory</dt><dd>{{ product.subcategory?.[0]?.name || '-' }}</dd></div>
+            <div><dt>Brand</dt><dd>{{ product.brand?.name || '-' }}</dd></div>
+            <div><dt>Items sold</dt><dd>{{ product.sold }}</dd></div>
+            <div><dt>In stock</dt><dd>{{ product.quantity }}</dd></div>
+            <div><dt>Rating</dt><dd>{{ product.ratingsAverage || 0 }} / 5</dd></div>
+          </dl>
+        </div>
       </div>
     </div>
 
-    <div class="pd-columns">
-      <div class="pd-card">
-        <h2>Product details</h2>
-        <p class="pd-description">{{ product.description }}</p>
-        <dl class="pd-specs">
-          <div><dt>Category</dt><dd>{{ product.category?.name || '-' }}</dd></div>
-          <div><dt>Subcategory</dt><dd>{{ product.subcategory?.[0]?.name || '-' }}</dd></div>
-          <div><dt>Brand</dt><dd>{{ product.brand?.name || '-' }}</dd></div>
-          <div><dt>Items sold</dt><dd>{{ product.sold }}</dd></div>
-          <div><dt>In stock</dt><dd>{{ product.quantity }}</dd></div>
-          <div><dt>Rating</dt><dd>{{ product.ratingsAverage || 0 }} / 5</dd></div>
-        </dl>
-      </div>
-
+    <div class="pd-reviews">
       <div class="pd-card">
         <div class="pd-reviews-head">
           <h2>Reviews</h2>
