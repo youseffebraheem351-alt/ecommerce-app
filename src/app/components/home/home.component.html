@@ -1,117 +1,112 @@
 <section class="hero-carousel my-3 sm:my-4">
   <div class="mx-auto max-w-7xl px-3 sm:px-4">
     <div class="flex flex-col md:flex-row gap-3">
-
-      <!-- Main slider -->
       <div class="w-full md:w-10/12 min-w-0">
         <owl-carousel-o [options]="mainslider">
           <ng-template carouselSlide>
-            <div class="hero-slide">
-              <img src="assets/images/slider-image-1.jpeg" alt="Slider 1">
-            </div>
+            <div class="hero-slide"><img src="assets/images/slider-image-1.jpeg" alt="Slider 1"></div>
           </ng-template>
           <ng-template carouselSlide>
-            <div class="hero-slide">
-              <img src="assets/images/slider-image-2.jpeg" alt="Slider 2">
-            </div>
+            <div class="hero-slide"><img src="assets/images/slider-image-2.jpeg" alt="Slider 2"></div>
           </ng-template>
           <ng-template carouselSlide>
-            <div class="hero-slide">
-              <img src="assets/images/slider-image-3.jpeg" alt="Slider 3">
-            </div>
+            <div class="hero-slide"><img src="assets/images/slider-image-3.jpeg" alt="Slider 3"></div>
           </ng-template>
         </owl-carousel-o>
       </div>
 
-      <!-- Side banners -->
       <div class="w-full md:w-2/12 flex flex-row md:flex-col gap-3">
-        <div class="hero-banner">
-          <img src="assets/images/grocery-banner.png" alt="Banner 1">
-        </div>
-        <div class="hero-banner">
-          <img src="assets/images/grocery-banner-2.jpeg" alt="Banner 2">
-        </div>
+        <div class="hero-banner"><img src="assets/images/grocery-banner.png" alt="Banner 1"></div>
+        <div class="hero-banner"><img src="assets/images/grocery-banner-2.jpeg" alt="Banner 2"></div>
       </div>
-
     </div>
-  </div>
-</section>
-
-<section class="my-4 cat-carousel">
-  <div class="mx-auto max-w-7xl px-3 sm:px-4">
-    <h5 class="mb-2">Shop Popular Categories</h5>
-    <owl-carousel-o [options]="customOptions">
-      @for (categryData of catData; track categryData._id) {
-        <ng-template carouselSlide>
-          <img [src]="categryData.image" class="imgslider" [alt]="categryData.name">
-        </ng-template>
-      }
-    </owl-carousel-o>
   </div>
 </section>
 
 <section class="px-3 sm:px-4">
-  <div class="max-w-screen-xl mx-auto p-3 sm:p-4 bg-white text-gray-800 rounded-lg">
+  <div class="mx-auto max-w-7xl">
+    <div class="bg-white rounded-lg shadow p-4 flex flex-col sm:flex-row items-center gap-3">
+      <div class="flex-1">
+        <h1 class="text-xl sm:text-2xl font-bold">Everything for your home, in one shop</h1>
+        <p class="text-sm text-gray-600 mt-1">Browse products, save favourites and check out in a minute.</p>
+      </div>
+      <form class="w-full sm:w-96 flex gap-2" (ngSubmit)="search()">
+        <input
+          [(ngModel)]="searchinput"
+          name="keyword"
+          type="search"
+          placeholder="Search products"
+          class="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+        <button class="btn-main whitespace-nowrap" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</section>
 
-    <!-- Search input -->
-    <input [(ngModel)]="searchinput" type="text" placeholder="Search by name ....."
-       class="block w-full sm:w-96 p-3 my-4 mx-auto border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-    <!-- Products grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-      @for (product of productData | search:searchinput; track product._id) {
-
-        <div class="product rounded-lg p-5 bg-white shadow-md text-gray-800 flex flex-col items-center">
-
-          <!-- Product image (NOW CLICKABLE) -->
-          <div class="product-img w-full"
-               [routerLink]="['/Prouductdetails', product._id]">
-
-            <img [src]="product.imageCover"
-                 class="w-full rounded-sm"
-                 [alt]="product.title">
-          </div>
-
-          <!-- Product details -->
-          <div class="product-caption mt-2 text-center w-full">
-            <h2 class="text-sm text-main">
-              {{product.category.name | uppercase}}
-            </h2>
-
-            <h1 class="text-lg font-bold">
-              {{product.title.split(' ').splice(0,2).join(' ')}}
-            </h1>
-
-            <div class="flex justify-center items-center mt-2 gap-2">
-              <span class="text-gray-700 font-medium">
-                {{product.price}} EGP
-              </span>
-
-              <div class="text-xs flex items-center gap-1">
-                @for (star of [1,2,3,4,5].slice(0 , product.ratingsAverage); track $index) {
-                  <span class="text-yellow-400">
-                    <i class="fa-solid fa-star"></i>
-                  </span>
-                }
-
-                @if (product.ratingsAverage % 1 != 0) {
-                  <i class="text-yellow-400 fa-regular fa-star-half-stroke"></i>
-                }
-
-                <span class="ml-1">{{product.ratingsAverage}}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Add to cart button -->
-          <button class="btn-main w-32 mt-3 whitespace-nowrap"
-                  (click)="getCart(product._id)">
-            Add to Cart
-          </button>
-
-        </div>
-      }
+<section class="my-5 cat-carousel">
+  <div class="mx-auto max-w-7xl px-3 sm:px-4">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold">Shop by category</h2>
+      <a routerLink="/categories" class="text-main text-sm">All categories</a>
     </div>
 
+    @if (categories.length) {
+      <owl-carousel-o [options]="categoriesOptions">
+        @for (category of categories; track category._id) {
+          <ng-template carouselSlide>
+            <a [routerLink]="['/categories', category._id]" class="block text-center px-1">
+              <img [src]="category.image" class="imgslider rounded-lg w-full h-28 object-cover" [alt]="category.name">
+              <span class="block text-sm mt-1 truncate">{{ category.name }}</span>
+            </a>
+          </ng-template>
+        }
+      </owl-carousel-o>
+    } @else if (loading) {
+      <p class="text-sm text-gray-500">Loading categories...</p>
+    }
+  </div>
+</section>
+
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-7xl">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold">Top rated</h2>
+      <a routerLink="/product" [queryParams]="{ sort: '-ratingsAverage' }" class="text-main text-sm">See all</a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
+      @for (product of topRated; track product._id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-7xl">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold">New arrivals</h2>
+      <a routerLink="/product" [queryParams]="{ sort: '-createdAt' }" class="text-main text-sm">See all</a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
+      @for (product of newest; track product._id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="px-3 sm:px-4 my-6">
+  <div class="mx-auto max-w-7xl">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold">Brands</h2>
+      <a routerLink="/brand" class="text-main text-sm">All brands</a>
+    </div>
+    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+      @for (brand of brands; track brand._id) {
+        <a [routerLink]="['/brand', brand._id]" class="bg-white rounded-lg shadow p-3 flex items-center justify-center h-20">
+          <img [src]="brand.image" [alt]="brand.name" class="max-h-12 object-contain">
+        </a>
+      }
+    </div>
   </div>
 </section>
