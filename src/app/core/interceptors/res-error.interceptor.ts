@@ -1,6 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 import { inject } from '@angular/core';
+import { environment } from '../environment/environment';
 import { ToastrService } from 'ngx-toastr';
 
 // The API answers a stale stored token with "Expired Token, please login again".
@@ -46,7 +47,8 @@ export const resErrorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      if (typeof message === 'string' && message) {
+      const emptyCart = req.method === 'GET' && req.url === `${environment.baseUrl}/api/v2/cart` && error.status === 404;
+      if (typeof window !== 'undefined' && !emptyCart && typeof message === 'string' && message) {
         toastr.error(message, 'FreshCart');
       }
       return throwError(() => error);
