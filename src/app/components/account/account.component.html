@@ -1,0 +1,93 @@
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h1 class="text-lg font-bold mb-3">My details</h1>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="pname">Name</label>
+          <input id="pname" formControlName="name" class="w-full p-2 border border-gray-300 rounded">
+          @if (profileForm.get('name')?.touched && profileForm.get('name')?.invalid) {
+            <p class="text-xs text-red-600 mt-1">Between 3 and 15 characters.</p>
+          }
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="pemail">Email</label>
+          <input id="pemail" formControlName="email" type="email" class="w-full p-2 border border-gray-300 rounded">
+          @if (profileForm.get('email')?.touched && profileForm.get('email')?.invalid) {
+            <p class="text-xs text-red-600 mt-1">A valid email address.</p>
+          }
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="pphone">Phone</label>
+          <input id="pphone" formControlName="phone" type="tel" class="w-full p-2 border border-gray-300 rounded">
+          @if (profileForm.get('phone')?.touched && profileForm.get('phone')?.invalid) {
+            <p class="text-xs text-red-600 mt-1">An Egyptian mobile number, 11 digits.</p>
+          }
+        </div>
+        <button class="btn-main" type="submit" [disabled]="savingProfile">Save changes</button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="text-lg font-bold mb-3">Change password</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="cpass">Current password</label>
+          <input id="cpass" formControlName="currentPassword" type="password" class="w-full p-2 border border-gray-300 rounded">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="npass">New password</label>
+          <input id="npass" formControlName="password" type="password" class="w-full p-2 border border-gray-300 rounded">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="rpass">Repeat new password</label>
+          <input id="rpass" formControlName="rePassword" type="password" class="w-full p-2 border border-gray-300 rounded">
+        </div>
+        <button class="btn-main" type="submit" [disabled]="savingPassword">Change password</button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4 lg:col-span-2">
+      <h2 class="text-lg font-bold mb-3">My addresses</h2>
+
+      @if (addresses.length) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+          @for (address of addresses; track address._id) {
+            <div class="border border-gray-300 rounded-lg p-3 text-sm">
+              <span class="font-semibold block">{{ address.name }}</span>
+              {{ address.details }}, {{ address.city }}<br>
+              {{ address.phone }}
+              <button class="block text-xs text-red-600 mt-1" (click)="removeAddress(address._id)">Remove</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-sm text-gray-500 mb-3">No saved addresses yet.</p>
+      }
+
+      <form [formGroup]="addressForm" (ngSubmit)="addAddress()" class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-gray-100 pt-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="alabel">Label</label>
+          <input id="alabel" formControlName="name" class="w-full p-2 border border-gray-300 rounded">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="acity2">City</label>
+          <input id="acity2" formControlName="city" class="w-full p-2 border border-gray-300 rounded">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1" for="adet2">Details</label>
+          <textarea id="adet2" formControlName="details" rows="2" class="w-full p-2 border border-gray-300 rounded"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="aph2">Phone</label>
+          <input id="aph2" formControlName="phone" type="tel" class="w-full p-2 border border-gray-300 rounded">
+        </div>
+        <div class="flex items-end">
+          <button class="btn-main w-full" type="submit" [disabled]="savingAddress">Add address</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
