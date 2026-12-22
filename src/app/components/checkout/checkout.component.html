@@ -62,21 +62,9 @@
       }
 
       <h2 class="text-sm font-semibold mt-4 mb-2">Payment</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <label class="flex items-center gap-2 border border-gray-300 rounded-lg p-3 cursor-pointer"
-               [class.border-green-500]="paymentMethod === 'cash'">
-          <input type="radio" name="pay" [checked]="paymentMethod === 'cash'" (change)="paymentMethod = 'cash'">
-          <span class="text-sm font-semibold">Cash on delivery</span>
-        </label>
-        <label class="flex items-center gap-2 border border-gray-300 rounded-lg p-3 cursor-pointer"
-               [class.border-green-500]="paymentMethod === 'card'">
-          <input type="radio" name="pay" [checked]="paymentMethod === 'card'" (change)="paymentMethod = 'card'">
-          <span class="text-sm font-semibold">Pay by card</span>
-        </label>
-      </div>
-
-      <button class="btn-main w-full mt-4" [disabled]="placing" (click)="placeOrder()">
-        {{ paymentMethod === 'cash' ? 'Place order' : 'Continue to payment' }}
+      <p class="text-sm">Review shipping, tax and the final total on the payment page before paying.</p>
+      <button type="button" class="btn-main w-full mt-2" [disabled]="placing || !cart" (click)="placeOrder()">
+        Continue to card payment
       </button>
     </div>
 
@@ -91,7 +79,7 @@
             </div>
           }
         </div>
-        <p class="text-lg font-bold mt-3">Total: {{ total }} EGP</p>
+        <p class="text-lg font-bold mt-3">Items subtotal: {{ total }} EGP</p>
         <a routerLink="/cart" class="text-main text-xs">Edit cart</a>
       }
     </div>

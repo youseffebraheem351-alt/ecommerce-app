@@ -21,7 +21,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   addresses: Address[] = [];
   selectedAddressId: string | null = null;
   useNewAddress = false;
-  paymentMethod: 'cash' | 'card' = 'cash';
   placing = false;
 
   private subs = new Subscription();
@@ -98,30 +97,27 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   placeOrder(): void {
-    if (!this.cartId) return;
+    if (this.placing || typeof window === 'undefined' || !this.cartId || this.cart?._id !== this.cartId || !this.cart.products.length) return;
     const address = this.shippingAddress();
     if (!address) return;
 
     this.placing = true;
 
-    if (this.paymentMethod === 'card') {
-      const returnUrl = `${window.location.origin}/order-success/card`;
-      this.orders.createCardSession(this.cartId, address, returnUrl).subscribe({
-        next: (res) => {
-          this.placing = false;
-          if (res?.session?.url) window.location.href = res.session.url;
-        },
-        error: () => (this.placing = false),
-      });
-      return;
-    }
-
-    this.orders.createCashOrder(this.cartId, address).subscribe({
+    const returnUrl = window.location.origin;
+    this.orders.createCardSession(this.cartId, address, returnUrl).subscribe({
       next: (res) => {
         this.placing = false;
-        this.cartService.refresh();
-        this.toastr.success('Order placed', 'FreshCart');
-        this.router.navigate(['/order-success', res.data?._id ?? 'cash']);
+        const url = res?.session?.url;
+        if (url) {
+          try {
+            const checkout = new URL(url);
+            if (checkout.origin === 'https://checkout.stripe.com') {
+              window.location.assign(checkout.href);
+              return;
+            }
+          } catch { /* invalid checkout URL */ }
+        }
+        this.toastr.error('The payment provider did not return a valid checkout link.', 'FreshCart');
       },
       error: () => (this.placing = false),
     });
