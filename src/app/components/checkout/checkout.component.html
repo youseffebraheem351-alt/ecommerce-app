@@ -1,79 +1,100 @@
-<section class="bg-gray-100 p-4 rounded-md mx-auto shadow my-3 max-w-5xl w-full sm:w-3/4 md:w-2/3 lg:w-1/2">
-  <h1 class="text-main text-2xl sm:text-3xl font-bold my-2 text-center">Shipping Address</h1>
+<section class="px-3 sm:px-4 my-4">
+  <div class="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-4">
 
-  <div class="container">
-    <form [formGroup]="shipingaddress" (ngSubmit)="payorder()" class="space-y-4">
+    <div class="lg:col-span-2 bg-white rounded-lg shadow p-4">
+      <h1 class="text-xl font-bold mb-3">Checkout</h1>
 
-      <!-- Details -->
-      <div>
-        <label for="details" class="block text-gray-700 font-medium mb-1">Details</label>
-        <textarea formControlName="details" id="details"
-          class="w-full p-2 border border-gray-300 rounded-md focus:ring focus:ring-blue-300"></textarea>
+      <h2 class="text-sm font-semibold mb-2">Shipping address</h2>
+
+      @if (addresses.length) {
+        <div class="space-y-2 mb-3">
+          @for (address of addresses; track address._id) {
+            <label class="flex items-start gap-2 border border-gray-300 rounded-lg p-3 cursor-pointer"
+                   [class.border-green-500]="selectedAddressId === address._id && !useNewAddress">
+              <input type="radio" name="address" class="mt-1" [value]="address._id"
+                     [checked]="selectedAddressId === address._id && !useNewAddress"
+                     (change)="selectedAddressId = address._id; useNewAddress = false">
+              <span class="text-sm">
+                <span class="font-semibold block">{{ address.name }}</span>
+                {{ address.details }}, {{ address.city }}<br>
+                {{ address.phone }}
+              </span>
+            </label>
+          }
+          <label class="flex items-center gap-2 border border-gray-300 rounded-lg p-3 cursor-pointer"
+                 [class.border-green-500]="useNewAddress">
+            <input type="radio" name="address" [checked]="useNewAddress" (change)="useNewAddress = true">
+            <span class="text-sm font-semibold">Use a new address</span>
+          </label>
+        </div>
+      }
+
+      @if (useNewAddress) {
+        <form [formGroup]="addressForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 border border-gray-300 rounded-lg p-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1" for="aname">Address label</label>
+            <input id="aname" formControlName="name" class="w-full p-2 border border-gray-300 rounded" placeholder="Home, Work...">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1" for="adetails">Details</label>
+            <textarea id="adetails" formControlName="details" rows="2" class="w-full p-2 border border-gray-300 rounded"
+                      placeholder="Street, building, floor"></textarea>
+            @if (addressForm.get('details')?.touched && addressForm.get('details')?.invalid) {
+              <p class="text-xs text-red-600 mt-1">Write at least 5 characters.</p>
+            }
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="aphone">Phone</label>
+            <input id="aphone" formControlName="phone" type="tel" class="w-full p-2 border border-gray-300 rounded" placeholder="01xxxxxxxxx">
+            @if (addressForm.get('phone')?.touched && addressForm.get('phone')?.invalid) {
+              <p class="text-xs text-red-600 mt-1">An Egyptian mobile number, 11 digits.</p>
+            }
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="acity">City</label>
+            <input id="acity" formControlName="city" class="w-full p-2 border border-gray-300 rounded" placeholder="Cairo">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="apostal">Postal code (optional)</label>
+            <input id="apostal" formControlName="postalCode" class="w-full p-2 border border-gray-300 rounded">
+          </div>
+        </form>
+      }
+
+      <h2 class="text-sm font-semibold mt-4 mb-2">Payment</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label class="flex items-center gap-2 border border-gray-300 rounded-lg p-3 cursor-pointer"
+               [class.border-green-500]="paymentMethod === 'cash'">
+          <input type="radio" name="pay" [checked]="paymentMethod === 'cash'" (change)="paymentMethod = 'cash'">
+          <span class="text-sm font-semibold">Cash on delivery</span>
+        </label>
+        <label class="flex items-center gap-2 border border-gray-300 rounded-lg p-3 cursor-pointer"
+               [class.border-green-500]="paymentMethod === 'card'">
+          <input type="radio" name="pay" [checked]="paymentMethod === 'card'" (change)="paymentMethod = 'card'">
+          <span class="text-sm font-semibold">Pay by card</span>
+        </label>
       </div>
 
-      <!-- Phone -->
-      <div>
-        <label for="phone" class="block text-gray-700 font-medium mb-1">Phone</label>
-        <input type="tel" formControlName="phone" id="phone"
-          class="w-full p-2 border border-gray-300 rounded-md focus:ring focus:ring-blue-300">
+      <button class="btn-main w-full mt-4" [disabled]="placing" (click)="placeOrder()">
+        {{ paymentMethod === 'cash' ? 'Place order' : 'Continue to payment' }}
+      </button>
+    </div>
 
-        @if (shipingaddress.get("phone")?.errors && shipingaddress.get("phone")?.touched) {
-          @if (shipingaddress.get("phone")?.getError("required")) {
-            <p class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded my-2">
-              phone is required
-            </p>
+    <div class="bg-white rounded-lg shadow p-4 h-fit">
+      <h2 class="text-sm font-semibold mb-2">Order summary</h2>
+      @if (cart) {
+        <div class="divide-y divide-gray-100">
+          @for (item of cart.products; track item._id) {
+            <div class="flex justify-between gap-2 py-2 text-sm">
+              <span class="truncate">{{ item.count }} x {{ item.product?.title }}</span>
+              <span class="whitespace-nowrap">{{ item.price * item.count }} EGP</span>
+            </div>
           }
-          @else if (shipingaddress.get("phone")?.getError("pattern")) {
-            <p class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded my-2">
-              phone must be in egypt
-            </p>
-          }
-        }
-      </div>
+        </div>
+        <p class="text-lg font-bold mt-3">Total: {{ total }} EGP</p>
+        <a routerLink="/cart" class="text-main text-xs">Edit cart</a>
+      }
+    </div>
 
-      <!-- City -->
-      <div>
-        <label for="city" class="block text-gray-700 font-medium mb-1">City</label>
-        <input type="text" formControlName="city" id="city"
-          class="w-full p-2 border border-gray-300 rounded-md focus:ring focus:ring-blue-300">
-
-        @if (shipingaddress.get("city")?.errors && shipingaddress.get("city")?.touched) {
-          @if (shipingaddress.get("city")?.getError("required")) {
-            <p class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded my-2">
-              city is required
-            </p>
-          }
-          @else if (shipingaddress.get("city")?.getError("pattern")) {
-            <p class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded my-2">
-              city must be in egypt
-            </p>
-          }
-        }
-      </div>
-
-      <!-- Product Name Validation -->
-      <div>
-        <label class="block text-gray-700 font-medium mb-1">Product Name</label>
-        <input type="text" formControlName="productName"
-          class="w-full p-2 border border-gray-300 rounded-md focus:ring focus:ring-blue-300">
-
-        @if (shipingaddress.get("productName")?.errors && shipingaddress.get("productName")?.touched) {
-          @if (shipingaddress.get("productName")?.getError("nameMismatch")) {
-            <p class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded my-2">
-              Product name must match selected product
-            </p>
-          }
-        }
-      </div>
-
-      <!-- Button -->
-     <button
-  class="btn-main w-full sm:w-80 block mx-auto my-3 text-center py-2"
-  type="submit"
-  [disabled]="shipingaddress.invalid">
-  Payment
-</button>
-
-    </form>
   </div>
 </section>
