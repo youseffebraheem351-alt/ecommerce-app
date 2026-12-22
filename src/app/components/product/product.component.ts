@@ -57,7 +57,9 @@ export class ProductComponent implements OnInit, OnDestroy {
         this.subcategoryId = params.get('subcategory') ?? '';
         this.brandId = params.get('brand') ?? '';
         this.sort = params.get('sort') ?? '';
-        this.page = Number(params.get('page') ?? 1) || 1;
+        this.page = Math.max(1, Math.trunc(Number(params.get('page') ?? 1)) || 1);
+        this.minPrice = readPrice(params.get('minPrice'));
+        this.maxPrice = readPrice(params.get('maxPrice'));
         this.loadSubcategories();
         this.loadProducts();
       }),
@@ -122,6 +124,8 @@ export class ProductComponent implements OnInit, OnDestroy {
         subcategory: this.subcategoryId || null,
         brand: this.brandId || null,
         sort: this.sort || null,
+        minPrice: this.minPrice,
+        maxPrice: this.maxPrice,
         page: resetPage ? null : this.page,
       },
     });
@@ -145,6 +149,8 @@ export class ProductComponent implements OnInit, OnDestroy {
         subcategory: this.subcategoryId || null,
         brand: this.brandId || null,
         sort: this.sort || null,
+        minPrice: this.minPrice,
+        maxPrice: this.maxPrice,
         page: page > 1 ? page : null,
       },
     });
@@ -168,4 +174,10 @@ export class ProductComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subs.unsubscribe();
   }
+}
+
+function readPrice(value: string | null): number | null {
+  if (value === null || value.trim() === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
