@@ -50,12 +50,14 @@
         </a>
 
         <div class="hidden md:flex items-center gap-2 ml-2">
+          <div class="hidden lg:flex items-center gap-2">
           <i class="fa-brands fa-instagram social-icon" aria-hidden="true"></i>
           <i class="fa-brands fa-facebook social-icon" aria-hidden="true"></i>
           <i class="fa-brands fa-tiktok social-icon" aria-hidden="true"></i>
           <i class="fa-brands fa-twitter social-icon" aria-hidden="true"></i>
           <i class="fa-brands fa-linkedin social-icon" aria-hidden="true"></i>
           <i class="fa-brands fa-youtube social-icon" aria-hidden="true"></i>
+          </div>
 
           @if (auth.isLoggedIn) {
             <a routerLink="account" class="nav-item cursor-pointer">Account</a>
