@@ -73,6 +73,9 @@ export class CategoriesComponent implements OnInit {
       const id = product?.category?._id;
       if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
     });
-    this.categories = this.categories.map((category) => ({ ...category, count: counts.get(category._id) ?? 0 }));
+    // A department with nothing behind it would only lead to an empty grid, so it is left out.
+    this.categories = this.categories
+      .map((category) => ({ ...category, count: counts.get(category._id) ?? 0 }))
+      .filter((category) => (category.count ?? 0) > 0);
   }
 }

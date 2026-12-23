@@ -72,9 +72,17 @@ export class HomeComponent implements OnInit, OnDestroy {
         brands: this.catalog.getBrands({ limit: 12 }),
         topRated: this.products.getProducts({ limit: 12, sort: '-ratingsAverage' }),
         newest: this.products.getProducts({ limit: 12, sort: '-createdAt' }),
+        productsPage1: this.products.getProducts({ limit: 50, page: 1 }),
+        productsPage2: this.products.getProducts({ limit: 50, page: 2 }),
       }).subscribe({
         next: (res) => {
-          this.categories = res.categories?.data ?? [];
+          // Only departments that actually hold products, so a tap never lands on an empty grid.
+          const counts = new Map<string, number>();
+          [...(res.productsPage1?.data ?? []), ...(res.productsPage2?.data ?? [])].forEach((product) => {
+            const id = product?.category?._id;
+            if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+          });
+          this.categories = (res.categories?.data ?? []).filter((category) => (counts.get(category._id) ?? 0) > 0);
           this.brands = res.brands?.data ?? [];
           this.topRated = res.topRated?.data ?? [];
           this.newest = res.newest?.data ?? [];

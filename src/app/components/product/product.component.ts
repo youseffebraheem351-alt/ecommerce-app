@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, forkJoin } from 'rxjs';
 import { Brand, Category, Product, Subcategory } from '../../core/models/api';
 import { CatalogService } from '../../core/services/catalog.service';
 import { ProductsService } from '../../core/services/products.service';
@@ -36,6 +36,9 @@ export class ProductComponent implements OnInit, OnDestroy {
   loading = false;
 
   private subs = new Subscription();
+  /** How many products each department and each leaf actually holds, so empty ones are not offered. */
+  private categoryCounts = new Map<string, number>();
+  private subcategoryCounts = new Map<string, number>();
 
   constructor(
     private productsService: ProductsService,
@@ -46,7 +49,28 @@ export class ProductComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subs.add(
-      this.catalog.getCategories({ limit: 40 }).subscribe({ next: (res) => (this.categories = res.data ?? []) }),
+      forkJoin({
+        categories: this.catalog.getCategories({ limit: 40 }),
+        productsPage1: this.productsService.getProducts({ limit: 50, page: 1 }),
+        productsPage2: this.productsService.getProducts({ limit: 50, page: 2 }),
+      }).subscribe({
+        next: (res) => {
+          const counts = new Map<string, number>();
+          const subCounts = new Map<string, number>();
+          [...(res.productsPage1?.data ?? []), ...(res.productsPage2?.data ?? [])].forEach((product) => {
+            const categoryId = product?.category?._id;
+            if (categoryId) counts.set(categoryId, (counts.get(categoryId) ?? 0) + 1);
+            (product.subcategory ?? []).forEach((sub) => {
+              const key = typeof sub === 'string' ? sub : sub?._id;
+              if (key) subCounts.set(key, (subCounts.get(key) ?? 0) + 1);
+            });
+          });
+          this.categoryCounts = counts;
+          this.subcategoryCounts = subCounts;
+          this.categories = (res.categories?.data ?? []).filter((category) => (counts.get(category._id) ?? 0) > 0);
+          this.loadSubcategories();
+        },
+      }),
     );
     this.subs.add(this.catalog.getBrands({ limit: 60 }).subscribe({ next: (res) => (this.brands = res.data ?? []) }));
 
@@ -68,7 +92,17 @@ export class ProductComponent implements OnInit, OnDestroy {
 
   private loadSubcategories(): void {
     const params = this.categoryId ? { category: this.categoryId, limit: 60 } : { limit: 60 };
-    this.subs.add(this.catalog.getSubcategories(params).subscribe({ next: (res) => (this.subcategories = res.data ?? []) }));
+    this.subs.add(
+      this.catalog.getSubcategories(params).subscribe({
+        next: (res) => {
+          const rows = res.data ?? [];
+          // Before the counts arrive there is nothing to filter by, so the list stays whole.
+          this.subcategories = this.subcategoryCounts.size
+            ? rows.filter((sub) => (this.subcategoryCounts.get(sub._id) ?? 0) > 0)
+            : rows;
+        },
+      }),
+    );
   }
 
   private loadProducts(): void {
