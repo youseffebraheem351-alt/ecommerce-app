@@ -72,7 +72,7 @@ export class ProductComponent implements OnInit, OnDestroy {
         },
       }),
     );
-    this.subs.add(this.catalog.getBrands({ limit: 60 }).subscribe({ next: (res) => (this.brands = res.data ?? []) }));
+    this.subs.add(this.catalog.getBrandsWithProducts().subscribe({ next: (res) => (this.brands = res.brands) }));
 
     this.subs.add(
       this.route.queryParamMap.subscribe((params) => {

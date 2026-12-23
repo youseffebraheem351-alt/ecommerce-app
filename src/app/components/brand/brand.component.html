@@ -8,6 +8,7 @@
           <a [routerLink]="['/brand', brand._id]" class="bg-white rounded-lg shadow p-4 flex flex-col items-center justify-center gap-2 h-28">
             <img [src]="brand.image" [alt]="brand.name" class="max-h-12 object-contain">
             <span class="text-xs text-center truncate w-full">{{ brand.name }}</span>
+            <span class="text-[11px] text-gray-500">{{ countFor(brand) }} products</span>
           </a>
         }
       </div>

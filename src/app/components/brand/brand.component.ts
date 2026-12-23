@@ -12,17 +12,24 @@ import { CatalogService } from '../../core/services/catalog.service';
 })
 export class BrandComponent implements OnInit {
   brands: Brand[] = [];
+  /** How many products each brand actually has, keyed by brand id. */
+  counts: Record<string, number> = {};
   loading = true;
 
   constructor(private catalog: CatalogService) {}
 
   ngOnInit(): void {
-    this.catalog.getBrands({ limit: 60 }).subscribe({
-      next: (res) => {
-        this.brands = res.data ?? [];
+    this.catalog.getBrandsWithProducts().subscribe({
+      next: ({ brands, counts }) => {
+        this.brands = brands;
+        this.counts = counts;
         this.loading = false;
       },
       error: () => (this.loading = false),
     });
+  }
+
+  countFor(brand: Brand): number {
+    return this.counts[brand._id] ?? 0;
   }
 }

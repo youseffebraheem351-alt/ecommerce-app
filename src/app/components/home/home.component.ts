@@ -83,7 +83,13 @@ export class HomeComponent implements OnInit, OnDestroy {
             if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
           });
           this.categories = (res.categories?.data ?? []).filter((category) => (counts.get(category._id) ?? 0) > 0);
-          this.brands = res.brands?.data ?? [];
+          // Same rule for brands: only the ones with products behind them.
+          const brandCounts = new Map<string, number>();
+          [...(res.productsPage1?.data ?? []), ...(res.productsPage2?.data ?? [])].forEach((product) => {
+            const id = product?.brand?._id;
+            if (id) brandCounts.set(id, (brandCounts.get(id) ?? 0) + 1);
+          });
+          this.brands = (res.brands?.data ?? []).filter((brand) => (brandCounts.get(brand._id) ?? 0) > 0);
           this.topRated = res.topRated?.data ?? [];
           this.newest = res.newest?.data ?? [];
           this.loading = false;
