@@ -36,7 +36,6 @@
               <button type="button" class="cat-chip"
                       [class.is-active]="subcategoryId === sub._id"
                       [class.is-empty]="sub.count === 0"
-                      [disabled]="sub.count === 0"
                       (click)="pickSubcategory(sub._id)">
                 {{ sub.name }}
                 <span class="cat-chip__count">{{ sub.count }}</span>
