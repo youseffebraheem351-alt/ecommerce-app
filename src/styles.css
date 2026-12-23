@@ -115,13 +115,6 @@ a:hover {
   cursor: pointer;
   transition: background-color 0.5s;
 }
-.product .btn-main {
-transform: translateY(290%);
-transition: all 1s;
-}
-.product:hover .btn-main {
-  transform: translateY(0%);
-}
 .btn-main:disabled {
   cursor: not-allowed;
   background-color: #ccc;

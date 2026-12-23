@@ -1,8 +1,8 @@
-<div class="product rounded-lg p-3 sm:p-4 bg-white shadow-md text-gray-800 flex flex-col h-full relative">
+<div class="product card rounded-lg p-0 bg-white shadow-md text-gray-800 flex flex-col h-full relative">
 
   <button
     type="button"
-    class="absolute top-2 right-2 z-10 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center"
+    class="card-wish absolute top-2 right-2 z-10 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center"
     [attr.aria-label]="wishlist.has(product._id) ? 'Remove from wishlist' : 'Add to wishlist'"
     [attr.aria-pressed]="wishlist.has(product._id)"
     (click)="toggleWishlist($event)">
@@ -11,26 +11,27 @@
        aria-hidden="true"></i>
   </button>
 
-  <a [routerLink]="['/productdetails', product._id]" class="block product-img w-full">
-    <img [src]="product.imageCover" class="w-full h-40 object-contain rounded-sm" [alt]="product.title" loading="lazy">
+  <a [routerLink]="['/productdetails', product._id]" class="card-media block">
+    <img [src]="product.imageCover" class="card-media__img" [alt]="product.title" loading="lazy">
   </a>
 
-  <div class="product-caption mt-2 text-center w-full flex-1">
-    <h2 class="text-xs text-main">{{ product.category?.name | uppercase }}</h2>
-    <a [routerLink]="['/productdetails', product._id]" class="block">
-      <h3 class="text-base font-bold leading-tight mt-1">{{ product.title }}</h3>
+  <div class="card-body flex-1 flex flex-col">
+    <h2 class="card-cat">{{ product.category?.name | uppercase }}</h2>
+
+    <a [routerLink]="['/productdetails', product._id]" class="card-title-link">
+      <h3 class="card-title">{{ product.title }}</h3>
     </a>
 
-    <div class="flex justify-center items-center mt-2 gap-2 flex-wrap">
-      <span class="text-gray-700 font-medium text-sm">{{ product.price }} EGP</span>
-      <span class="text-xs flex items-center gap-1 text-yellow-400">
+    <div class="card-meta">
+      <span class="card-price">{{ product.price }} EGP</span>
+      <span class="card-rating">
         @for (star of stars(product.ratingsAverage); track $index) {
-          <i class="fa-solid fa-star"></i>
+          <i class="fa-solid fa-star" aria-hidden="true"></i>
         }
-        <span class="text-gray-500 ml-1">{{ product.ratingsAverage || 0 }}</span>
+        <span class="card-count">{{ product.ratingsAverage || 0 }}</span>
       </span>
     </div>
   </div>
 
-  <button class="btn-main w-full mt-3 whitespace-nowrap text-sm" (click)="addToCart($event)">Add to Cart</button>
+  <button type="button" class="btn-main card-action" (click)="addToCart($event)">Add to Cart</button>
 </div>
