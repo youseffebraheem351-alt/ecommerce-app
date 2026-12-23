@@ -1,11 +1,11 @@
-<div class="product card rounded-lg p-0 bg-white shadow-md text-gray-800 flex flex-col h-full relative">
+<div class="product card rounded-lg p-0 bg-white shadow-md text-gray-800 flex flex-col h-full relative" [routerLink]="['/productdetails', product._id]" style="cursor: pointer;">
 
   <button
     type="button"
     class="card-wish absolute top-2 right-2 z-10 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center"
     [attr.aria-label]="wishlist.has(product._id) ? 'Remove from wishlist' : 'Add to wishlist'"
     [attr.aria-pressed]="wishlist.has(product._id)"
-    (click)="toggleWishlist($event)">
+    (click)="$event.stopPropagation(); toggleWishlist($event)">
     <i class="fa-heart"
        [class]="wishlist.has(product._id) ? 'fa-solid text-red-500' : 'fa-regular text-gray-500'"
        aria-hidden="true"></i>
@@ -33,5 +33,5 @@
     </div>
   </div>
 
-  <button type="button" class="btn-main card-action" (click)="addToCart($event)">Add to Cart</button>
+  <button type="button" class="btn-main card-action" (click)="$event.stopPropagation(); addToCart($event)">Add to Cart</button>
 </div>
